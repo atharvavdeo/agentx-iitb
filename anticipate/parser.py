@@ -39,6 +39,8 @@ def _phrase_table(table):
     for value, phrases in table.items():
         for p in phrases:
             out.append((tuple(p.split()), value))
+            if " " in p:                       # "navy blue" also as "navy-blue"
+                out.append(((p.replace(" ", "-"),), value))
     out.sort(key=lambda t: -len(t[0]))
     return out
 
