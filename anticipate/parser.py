@@ -5,6 +5,7 @@ corrections trivial: the last mention of a slot wins). Returns slot values, the 
 where each slot was last set, open correction cues, and whether the prefix ends in the middle
 of a phrase that could still change a slot ("pending").
 """
+import difflib
 import re
 from dataclasses import dataclass, field
 
@@ -13,6 +14,7 @@ from lexicon import (CATEGORY_PHRASES, COLOUR_PHRASES, LETTER_SIZE_PHRASES, UNIT
                      SIZE_CUES_AFTER, CORRECTION_CUES, TAIL_TRIGGERS)
 
 SLOTS = ("category", "colour", "size", "brand")
+NEGATORS = {"not", "except", "without", "avoid", "but"}
 TENS = {"twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "bees", "tees",
         "chalis", "pachaas"}
 NUMERIC_SIZES = {"6", "7", "8", "9", "10", "11", "28", "30", "32", "34", "36"}
@@ -43,13 +45,23 @@ def _phrase_table(table):
 
 class Lexicon:
     def __init__(self, brands):
-        self.cat = _phrase_table(CATEGORY_PHRASES)
+        cats = {}
+        for value, phrases in CATEGORY_PHRASES.items():
+            forms = set(phrases)
+            for p in phrases:                  # add the other number: "sneaker" <-> "sneakers"
+                forms.add(p[:-1] if p.endswith("s") and not p.endswith("ss") else p + "s")
+            cats[value] = sorted(forms)
+        self.cat = _phrase_table(cats)
         self.col = _phrase_table(COLOUR_PHRASES)
         self.size = _phrase_table({v: [k for k, vv in LETTER_SIZE_PHRASES.items() if vv == v]
                                    for v in set(LETTER_SIZE_PHRASES.values()) if v})
         self.brand = sorted(((tuple(b.lower().split()), b) for b in brands), key=lambda t: -len(t[0]))
         self.tables = [("brand", self.brand), ("category", self.cat), ("colour", self.col), ("size", self.size)]
         self.tails = TAIL_TRIGGERS
+        self.known_words = {w for _, table in self.tables for phrase, _ in table for w in phrase}
+        self.known_words |= set(UNITS) | set(SCALES) | {"please", "thanks", "looking", "chahiye", "wedding",
+                                                       "office", "brother", "sister", "flashy", "rupees"}
+        self._fuzzy_cache = {}
         self.cues = CORRECTION_CUES
         # every proper prefix of a multi-word phrase -> slot
         self.prefixes = {}
@@ -57,6 +69,14 @@ class Lexicon:
             for phrase, _ in table:
                 for i in range(1, len(phrase)):
                     self.prefixes.setdefault(phrase[:i], set()).add(slot)
+
+
+    def fuzzy_brand(self, word):
+        if word not in self._fuzzy_cache:
+            names = {p[0]: v for p, v in self.brand if len(p[0]) >= 5}
+            hit = difflib.get_close_matches(word, list(names), n=1, cutoff=0.8)
+            self._fuzzy_cache[word] = names[hit[0]] if hit else None
+        return self._fuzzy_cache[word]
 
 
 @dataclass
@@ -203,6 +223,13 @@ def parse(words, lex, size_values_for=None):
                 continue
             if slot == "category" and toks[i] in ("lower", "lowers") and i + 1 < n and toks[i + 1] == "than":
                 continue
+            prev = toks[i - 1] if i > 0 else ""
+            if slot == "category" and toks[i] in ("cap", "caps") and prev in ("price", "budget", "spending"):
+                continue                       # "price cap 1200" is not a hat
+            if prev in NEGATORS and not puncts[i - 1]:
+                i += L                         # "navy cap, not red": skip the negated value
+                matched = True
+                break
             if slot == "size":
                 # single letters only count as sizes when standing alone, not as words like "a"
                 pass
@@ -215,6 +242,16 @@ def parse(words, lex, size_values_for=None):
             break
         if matched:
             continue
+        # brand typos ("Pacivo", "Zentrial"): close match on longer unknown words
+        if len(t) >= 5 and t.isalpha() and t not in lex.known_words:
+            b = lex.fuzzy_brand(t)
+            if b:
+                P.slots["brand"] = b
+                P.set_at["brand"] = i + 1
+                P.last_content = max(P.last_content, i + 1)
+                P.tail_at = None
+                i += 1
+                continue
         # numbers
         L, val = _read_number(toks, i, puncts)
         if L:
