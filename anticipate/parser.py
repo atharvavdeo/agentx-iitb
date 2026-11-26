@@ -21,11 +21,21 @@ NUMERIC_SIZES = {"6", "7", "8", "9", "10", "11", "28", "30", "32", "34", "36"}
 DIGIT_RE = re.compile(r"^(?:₹|rs\.?|inr)?(\d+(?:,\d{3})*(?:\.\d+)?)(k)?$")
 
 
+_HEDGE_BASES = {"grey", "gray", "pink", "blu", "blue", "green", "red", "brown", "yellow", "black", "white",
+                "beige", "maroon", "golden", "silver", "olive", "navy", "tan"}
+
+
 def norm_word(w):
     """Lowercase, drop surrounding punctuation and apostrophes; keep internal hyphens."""
     w = w.lower().replace("’", "'")
     core = w.strip(" \t\"'`()[]{}!?.,;:")
     core = core.replace("'", "")
+    # hedged forms: "khaki-ish", "kicks-style", "navy-coloured", "sporty-type" -> the base word
+    for suf in ("-ish", "-style", "-type", "-coloured", "-colored", "-color", "-colour", "-wala", "-wali"):
+        if core.endswith(suf) and len(core) > len(suf) + 2:
+            return core[: -len(suf)]
+    if core.endswith("ish") and core[:-3] in _HEDGE_BASES:
+        return core[:-3]                       # "greyish", "pinkish", "bluish"
     return core
 
 
@@ -236,6 +246,9 @@ def parse(words, lex, size_values_for=None):
             if slot == "size":
                 # single letters only count as sizes when standing alone, not as words like "a"
                 pass
+            cur = P.slots[slot]
+            if isinstance(value, tuple) and cur is not None and not isinstance(cur, tuple) and cur in value:
+                value = cur                    # "kicks-style shoes": a vague word keeps the specific one
             P.slots[slot] = value
             P.set_at[slot] = i + L
             P.last_content = max(P.last_content, i + L)
