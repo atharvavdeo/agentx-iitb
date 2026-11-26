@@ -12,6 +12,8 @@ sys.path.insert(0, str(HERE))
 from parser import Lexicon, parse, SLOTS  # noqa: E402
 from logic import Facets                    # noqa: E402
 
+PRICE_START = {"under", "below", "within", "max", "budget", "upto", "up", "less", "not", "rs", "₹"}
+
 
 def _find_catalogue():
     for p in (HERE / "catalogue.csv", HERE.parent / "ps1-anticipatory-commerce" / "catalogue.csv",
@@ -78,6 +80,8 @@ class Agent:
         if last_word.endswith("."):
             return False                      # "size M." -> something usually follows
         if P.max_price is None:
+            if last_word.lower().strip(",.") in PRICE_START:
+                return False                  # "... within" -> the price, and then the end, is next
             return True                       # price still to come: the risky end is far away
         return False                          # slots and price all said: the end is where corrections land
 

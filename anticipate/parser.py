@@ -13,6 +13,8 @@ from lexicon import (CATEGORY_PHRASES, COLOUR_PHRASES, LETTER_SIZE_PHRASES, UNIT
                      SIZE_CUES_AFTER, CORRECTION_CUES, TAIL_TRIGGERS)
 
 SLOTS = ("category", "colour", "size", "brand")
+TENS = {"twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "bees", "tees",
+        "chalis", "pachaas"}
 NUMERIC_SIZES = {"6", "7", "8", "9", "10", "11", "28", "30", "32", "34", "36"}
 DIGIT_RE = re.compile(r"^(?:₹|rs\.?|inr)?(\d+(?:,\d{3})*(?:\.\d+)?)(k)?$")
 
@@ -143,6 +145,10 @@ def _read_number(toks, i, puncts=None):
             has_scale = True
             j += 1
             continue
+        if t == "and" and seen and j + 2 < len(toks) and toks[j + 1] == "a" and toks[j + 2] in ("half", "quarter"):
+            cur += 0.5 if toks[j + 2] == "half" else 0.25
+            j += 3
+            continue
         if t == "and" and seen and has_scale and j + 1 < len(toks) and (toks[j + 1] in UNITS or toks[j + 1] in MODIFIERS):
             j += 1
             continue
@@ -247,8 +253,8 @@ def parse(words, lex, size_values_for=None):
             # a number at the end may still grow ("eight" -> "eight hundred") or be relabelled
             # ("28" -> "28 waist"); only an explicit size cue right before it settles it
             before = toks[n - 2] if n >= 2 else ""
-            if before not in SIZE_CUES_BEFORE:
-                P.pending.add("size")
+            if before not in SIZE_CUES_BEFORE or last in TENS:
+                P.pending.add("size")          # "waist thirty" may become "waist thirty six"
         if last in ("extra", "double", "xx", "x"):
             P.pending.add("size")
         last_set = max(P.set_at.values()) if P.set_at else 0
