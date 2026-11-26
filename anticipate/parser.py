@@ -11,7 +11,10 @@ from dataclasses import dataclass, field
 
 from lexicon import (CATEGORY_PHRASES, COLOUR_PHRASES, LETTER_SIZE_PHRASES, UNITS, SCALES, FRACTIONS,
                      MODIFIERS, WEAK_NUMBERS, PRICE_CUES_BEFORE, PRICE_CUES_AFTER, SIZE_CUES_BEFORE,
-                     SIZE_CUES_AFTER, CORRECTION_CUES, TAIL_TRIGGERS)
+                     SIZE_CUES_AFTER, CORRECTION_CUES, TAIL_TRIGGERS,
+                     LATE_CUES, NATIVE_NUMBER_WORDS)
+from translit import has_indic, romanise
+from langpacks import PACKS, REGIONAL_MARKERS
 
 SLOTS = ("category", "colour", "size", "brand")
 NEGATORS = {"not", "except", "without", "avoid", "but"}
@@ -21,6 +24,35 @@ NUMERIC_SIZES = {"6", "7", "8", "9", "10", "11", "28", "30", "32", "34", "36"}
 DIGIT_RE = re.compile(r"^(?:₹|rs\.?|inr)?(\d+(?:,\d{3})*(?:\.\d+)?)(k)?$")
 
 
+STOP = set("""a an the and or but if of to in on at by for from with without is are was were be am i me my
+we you your he she it its they them this that these those what which who how when where why can could would
+should will shall do does did have has had get got want need like looking show find give buy any some one
+two three not no yes please thanks thank hi hey hello ok okay so very too also just only more most less than
+under over below above within up upto around about size colour color brand price budget rupees rs max
+something thing things item items stuff good nice new best cheap cheaper there here then now shade shades
+tone tones fit style look wear stock keep nothing flashy office party gym gift wedding brother sister dad mom
+week today tomorrow pair piece shoes shoe colour colours other same plain simple light dark bright""".split())
+
+
+def phon(w):
+    """Loose sound-alike key: kaala/kala/kaale -> 'kal', chahiye/chaiye -> 'chaiy', pandhra/pandhara."""
+    w = w.lower()
+    for a, b in (("aa", "a"), ("ee", "i"), ("ii", "i"), ("oo", "u"), ("uu", "u"), ("w", "v"), ("z", "j"),
+                 ("q", "k"), ("ph", "f")):
+        w = w.replace(a, b)
+    out = []
+    for ch in w:
+        if ch == "h" and out and out[-1] in "bdgkt":
+            continue                           # bh->b, dh->d, kh->k, th->t (spelling varies)
+        if out and ch == out[-1]:
+            continue                           # doubled letters
+        out.append(ch)
+    w = "".join(out)
+    if len(w) > 3 and w[-1] in "aeiou":
+        w = w[:-1]                             # inflected endings: kala/kali/kale/kalo
+    return w
+
+
 _HEDGE_BASES = {"grey", "gray", "pink", "blu", "blue", "green", "red", "brown", "yellow", "black", "white",
                 "beige", "maroon", "golden", "silver", "olive", "navy", "tan"}
 
@@ -28,6 +60,8 @@ _HEDGE_BASES = {"grey", "gray", "pink", "blu", "blue", "green", "red", "brown", 
 def norm_word(w):
     """Lowercase, drop surrounding punctuation and apostrophes; keep internal hyphens."""
     w = w.lower().replace("’", "'")
+    if has_indic(w):
+        w = romanise(w)                        # "काला" -> "kala", "ಕಪ್ಪು" -> "kappu"
     core = w.strip(" \t\"'`()[]{}!?.,;:")
     core = core.replace("'", "")
     # hedged forms: "khaki-ish", "kicks-style", "navy-coloured", "sporty-type" -> the base word
@@ -81,7 +115,40 @@ class Lexicon:
             for phrase, _ in table:
                 for i in range(1, len(phrase)):
                     self.prefixes.setdefault(phrase[:i], set()).add(slot)
+        self.known_words |= set(UNITS) | set(SCALES) | {w for c in CORRECTION_CUES for w in c} \
+            | {w for c in LATE_CUES for w in c} | {w for t in TAIL_TRIGGERS for w in t} \
+            | PRICE_CUES_BEFORE | PRICE_CUES_AFTER | SIZE_CUES_BEFORE | SIZE_CUES_AFTER | STOP \
+            | set(MODIFIERS) | set(FRACTIONS)
+        vocab = {p[0] for _, table in self.tables for p, _ in table if len(p) == 1}
+        vocab |= set(UNITS) | set(SCALES) | {c[0] for c in CORRECTION_CUES if len(c) == 1}
+        index = {}
+        for w in vocab:
+            if len(w) < 3 or not w.isalpha():
+                continue
+            k = phon(w)
+            index.setdefault(k, set()).add(w)
+        self.pack_words = set()
+        for pk in PACKS.values():
+            for group in ("colours", "categories"):
+                for ws in pk[group].values():
+                    self.pack_words |= {w for x in ws for w in x.split()}
+            self.pack_words |= set(pk["numbers"]) | {w for c in pk["correction"] + pk["late"] for w in c.split()}
+        self.pack_words -= STOP
+        self.canon_index = {k: next(iter(v)) for k, v in index.items() if len(v) == 1 or
+                            len({self._slot_of(x) for x in v}) == 1}
 
+    def _slot_of(self, w):
+        for slot, table in self.tables:
+            for p, v in table:
+                if p == (w,):
+                    return (slot, v)
+        return ("num", UNITS.get(w, SCALES.get(w)))
+
+    def canon(self, t):
+        """Map an unknown spelling to a known word that sounds the same, else return it unchanged."""
+        if len(t) < 4 or not t.isalpha() or t in self.known_words:
+            return t
+        return self.canon_index.get(phon(t), t)
 
     def fuzzy_brand(self, word):
         if word not in self._fuzzy_cache:
@@ -104,6 +171,7 @@ class Parse:
     last_content: int = 0                               # last word that set a slot/price/cue
     periods: list = field(default_factory=list)         # word indices ending with "."
     n: int = 0
+    code_mixed: bool = False
 
 
 def _match_at(toks, i, table):
@@ -196,9 +264,13 @@ def _read_number(toks, i, puncts=None):
 def parse(words, lex, size_values_for=None):
     """Parse a prefix (list of raw words)."""
     toks = [norm_word(w) for w in words]
+    code_mixed = any(has_indic(w) for w in words) or any(t in REGIONAL_MARKERS or t in lex.pack_words for t in toks)
+    if code_mixed:                             # sound-alike matching only for code-mixed requests
+        toks = [lex.canon(t) for t in toks]
     puncts = [trailing_punct(w) for w in words]
     n = len(toks)
     P = Parse(n=n)
+    P.code_mixed = code_mixed
     P.periods = [k + 1 for k, p in enumerate(puncts) if "." in p and k + 1 < n + 1]
     i = 0
     last_number_end = None
@@ -217,9 +289,11 @@ def parse(words, lex, size_values_for=None):
                 P.cues.append(i + len(cue))
                 P.last_content = max(P.last_content, i + len(cue))
                 break
-        if t in ("and", "also", "aur", "plus", "additionally", "btw") or (t == "oh" and i + 1 < n and toks[i + 1] == "and") \
-                or (t == "by" and i + 2 < n and toks[i + 1] == "the" and toks[i + 2] == "way"):
-            P.connectors.append(i + 1)
+        if len(P.set_at) >= 2:
+            for cue in LATE_CUES:
+                if tuple(toks[i:i + len(cue)]) == cue:
+                    P.connectors.append(i + len(cue))
+                    break
         if P.cues and P.cues[-1] > i:
             P.tail_at = None
         # closing phrases (only once something has been asked for); tail_at = word that confirms it
@@ -237,6 +311,8 @@ def parse(words, lex, size_values_for=None):
             if slot == "category" and toks[i] in ("lower", "lowers") and i + 1 < n and toks[i + 1] == "than":
                 continue
             prev = toks[i - 1] if i > 0 else ""
+            if slot == "colour" and L == 1 and i + 1 < n and toks[i + 1] in SCALES:
+                continue                       # Marathi "pandhra she" is 1500, not white
             if slot == "category" and toks[i] in ("cap", "caps") and prev in ("price", "budget", "spending"):
                 continue                       # "price cap 1200" is not a hat
             if prev in NEGATORS and not puncts[i - 1]:
@@ -280,7 +356,10 @@ def parse(words, lex, size_values_for=None):
             size_str = str(ival) if float(ival) == val else None
             size_cued = before in SIZE_CUES_BEFORE or after in SIZE_CUES_AFTER or before2 == "size"
             price_cued = before in PRICE_CUES_BEFORE or after in PRICE_CUES_AFTER or is_digit_k
-            if size_str in NUMERIC_SIZES and (size_cued or (not price_cued and val < 100)):
+            native = any(x in NATIVE_NUMBER_WORDS for x in toks[i:i + L])
+            if native and not size_cued and val < 100:
+                pass                           # "padi" alone may be part of "padihenu" (1500): ignore
+            elif size_str in NUMERIC_SIZES and (size_cued or (not price_cued and val < 100)):
                 P.slots["size"] = size_str
                 P.set_at["size"] = i + L
             elif val >= 100 or price_cued:

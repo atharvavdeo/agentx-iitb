@@ -130,8 +130,9 @@ UNITS = {
 }
 SCALES = {"hundred": 100, "sau": 100, "thousand": 1000, "hazaar": 1000, "hazar": 1000, "hajar": 1000,
           "hajaar": 1000, "grand": 1000, "lakh": 100000, "lac": 100000}
-FRACTIONS = {"dedh": 1.5, "dhai": 2.5, "dhaai": 2.5, "adhai": 2.5}
-MODIFIERS = {"saadhe": 0.5, "sade": 0.5, "saade": 0.5, "sava": 0.25, "savaa": 0.25, "paune": -0.25}
+FRACTIONS = {"dedh": 1.5, "dhai": 2.5, "dhaai": 2.5, "adhai": 2.5, "dodh": 1.5, "adhi": 2.5, "der": 1.5,
+             "arai": 2.5, "adich": 2.5, "dedha": 1.5}
+MODIFIERS = {"saadhe": 0.5, "sade": 0.5, "saade": 0.5, "saadha": 0.5, "sare": 0.5, "saadhe": 0.5, "sadhe": 0.5, "sava": 0.25, "savaa": 0.25, "paune": -0.25}
 # Common words that are numbers only next to a scale word ("do" = verb, "one" = pronoun).
 WEAK_NUMBERS = {"ek", "do", "one", "tin", "che", "chah", "saath", "sola", "teen"}
 
@@ -168,3 +169,33 @@ TAIL_PHRASES = [
     "nothing too flashy", "chahiye please", "chahiye", "dikhao na", "dikhao", "milega", "hai kya",
     "for a party", "for college", "for work", "asap", "urgently",
 ]
+
+
+# ----------------------------------------------------------------------------- language packs
+from langpacks import PACKS  # noqa: E402
+
+LATE_CUES = [("and",), ("also",), ("aur",), ("plus",), ("additionally",), ("btw",), ("oh", "and"),
+             ("by", "the", "way"), ("one", "more", "thing"), ("ek", "aur", "baat")]
+NATIVE_NUMBER_WORDS = set()
+for _pack in PACKS.values():
+    for _val, _words in _pack["colours"].items():
+        COLOUR_PHRASES[_val] = COLOUR_PHRASES[_val] + [w for w in _words if w not in COLOUR_PHRASES[_val]]
+    for _val, _words in _pack["categories"].items():
+        CATEGORY_PHRASES[_val] = CATEGORY_PHRASES.get(_val, []) + _words
+    for _w, _n in _pack["numbers"].items():
+        if _n >= 100:
+            SCALES.setdefault(_w, _n)
+        elif _w not in UNITS:
+            UNITS[_w] = _n
+            NATIVE_NUMBER_WORDS.add(_w)
+    for _c in _pack["correction"]:
+        if tuple(_c.split()) not in CORRECTION_CUES:
+            CORRECTION_CUES.append(tuple(_c.split()))
+    for _c in _pack["late"]:
+        if tuple(_c.split()) not in LATE_CUES:
+            LATE_CUES.append(tuple(_c.split()))
+    PRICE_CUES_AFTER |= set(_pack["price_after"])
+    SIZE_CUES_AFTER |= set(_pack["size_cues"])
+    SIZE_CUES_BEFORE |= set(_pack["size_cues"]) - {"number"}
+CORRECTION_CUES.sort(key=lambda c: -len(c))
+LATE_CUES.sort(key=lambda c: -len(c))
