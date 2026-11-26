@@ -11,6 +11,12 @@ sys.path.insert(0, str(HERE))
 
 from parser import Lexicon, parse, SLOTS  # noqa: E402
 from logic import Facets                    # noqa: E402
+from futures import FutureModel, state_of   # noqa: E402
+
+# Risk dial: commit only if the imagined-futures gain beats this. 0.05 default (score flat from -0.05 to 0.05, fewer wrong commits), higher = safer.
+RISK_MARGIN = float(os.environ.get("AGENT_RISK_MARGIN", "0.05"))
+# Search budget per request (stretch goal: tunable limit on wasted searches).
+MAX_SEARCHES = int(os.environ.get("AGENT_MAX_SEARCHES", "2"))
 
 PRICE_START = {"under", "below", "within", "max", "budget", "upto", "up", "less", "not", "rs", "₹"}
 
@@ -28,12 +34,14 @@ class Agent:
         self.tools = tools
         self.facets = Facets(_find_catalogue())
         self.lex = Lexicon(self.facets.brands)
+        self.futures = FutureModel(margin=RISK_MARGIN)
 
     # ------------------------------------------------------------------ per request
     def start(self, request_id):
         self.words = []
         self.committed = None        # product dict returned by the commit search
         self.trace = []
+        self.searches = 0
 
     def _filters(self, item):
         f = {"category": item[0], "colour": item[1], "brand": item[3]}
@@ -42,6 +50,9 @@ class Agent:
         return f
 
     def _fetch(self, item):
+        if self.searches >= MAX_SEARCHES:
+            return None
+        self.searches += 1
         hits = self.tools.search("", self._filters(item), k=1)
         return hits[0] if hits else None
 
@@ -51,11 +62,17 @@ class Agent:
         known = {s: v for s, v in P.slots.items() if s not in P.pending}
         cands, possible = self.facets.possible(known) if any(known.values()) else ([], [])
         unique = len(possible) == 1
+        gain = None
         safe = self._safe(P)
+        if unique and not P.pending:
+            gain = self.futures.gain(state_of(self.words, P), P.n)
+            safe = safe and gain > self.futures.margin
         out = {"filters": {**{s: (v if not isinstance(v, tuple) else None) for s, v in P.slots.items()},
                            "max_price": P.max_price},
                "confidence": 1.0 if unique else (1.0 / len(possible) if possible else 0.0)}
-        self.trace.append((word, len(cands), len(possible), sorted(P.pending), safe))
+        self.trace.append({"word": word, "candidates": len(cands), "possible": len(possible),
+                           "pending": sorted(P.pending), "gain": gain, "safe": safe,
+                           "slots": dict(P.slots), "max_price": P.max_price})
         if unique and safe and not P.pending and self.committed is None:
             prod = self._fetch(possible[0])
             if prod:
