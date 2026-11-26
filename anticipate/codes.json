@@ -1,0 +1,2894 @@
+{
+"codes": {
+"category:backpacks": 0,
+"category:caps": 1,
+"category:dresses": 2,
+"category:headphones": 3,
+"category:hoodies": 4,
+"category:jackets": 5,
+"category:jeans": 6,
+"category:kurtas": 7,
+"category:running shoes": 8,
+"category:sandals": 9,
+"category:shirts": 10,
+"category:sneakers": 11,
+"category:t-shirts": 12,
+"category:track pants": 13,
+"category:wallets": 14,
+"category:watches": 15,
+"colour:beige": 16,
+"colour:black": 17,
+"colour:blue": 18,
+"colour:brown": 19,
+"colour:gold": 20,
+"colour:green": 21,
+"colour:grey": 22,
+"colour:maroon": 23,
+"colour:navy": 24,
+"colour:olive": 25,
+"colour:pink": 26,
+"colour:red": 27,
+"colour:silver": 28,
+"colour:tan": 29,
+"colour:white": 30,
+"colour:yellow": 31,
+"brand:Audora": 32,
+"brand:Carrafel": 33,
+"brand:Horavo": 34,
+"brand:Kesar Loom": 35,
+"brand:Kudova": 36,
+"brand:Ledgerly": 37,
+"brand:Loomsy": 38,
+"brand:Mehrin": 39,
+"brand:Northweft": 40,
+"brand:Pacevo": 41,
+"brand:Packwise": 42,
+"brand:Sonquil": 43,
+"brand:Strydo": 44,
+"brand:Tanaro": 45,
+"brand:Tikkra": 46,
+"brand:Urbanyx": 47,
+"brand:Wavlo": 48,
+"brand:Zentrail": 49,
+"size:S": 50,
+"size:M": 51,
+"size:L": 52,
+"size:XL": 53,
+"size:XS": 54,
+"size:XXL": 55,
+"size:6": 56,
+"size:7": 57,
+"size:8": 58,
+"size:9": 59,
+"size:10": 60,
+"size:11": 61,
+"size:28": 62,
+"size:30": 63,
+"size:32": 64,
+"size:34": 65,
+"size:36": 66,
+"class:NUMBER": 67,
+"class:CORRECTION": 68,
+"class:LATE": 69,
+"class:TAIL": 70,
+"class:PRICE_WORD": 71,
+"class:SIZE_WORD": 72,
+"class:UNIT": 73,
+"class:NEGATOR": 74,
+"class:APPROX": 75,
+"class:REQUEST": 76,
+"class:FILLER": 77,
+"category:running shoes|sneakers": 78
+},
+"words": {
+"a": [],
+"a-line": [],
+"aakupacha": [
+"colour:green"
+],
+"aani": [
+"class:LATE"
+],
+"aar": [
+"class:LATE"
+],
+"aaru": [
+"class:NUMBER"
+],
+"aasmani": [
+"colour:blue"
+],
+"aat": [
+"class:NUMBER",
+"class:PRICE_WORD"
+],
+"aath": [
+"class:NUMBER"
+],
+"aayiram": [
+"class:NUMBER"
+],
+"about": [
+"class:APPROX",
+"class:PRICE_WORD"
+],
+"above": [
+"class:PRICE_WORD"
+],
+"abt": [
+"class:PRICE_WORD"
+],
+"actually": [
+"class:CORRECTION"
+],
+"additionally": [
+"class:LATE"
+],
+"adhai": [
+"class:NUMBER"
+],
+"adhar": [
+"class:NUMBER"
+],
+"adhi": [
+"class:NUMBER"
+],
+"adhu": [],
+"adich": [
+"class:NUMBER"
+],
+"afford": [
+"class:PRICE_WORD"
+],
+"agiyar": [
+"class:NUMBER"
+],
+"ajun": [],
+"akra": [
+"class:NUMBER"
+],
+"akupacha": [
+"colour:green"
+],
+"almost": [
+"class:PRICE_WORD"
+],
+"also": [
+"class:LATE"
+],
+"an": [],
+"analog": [],
+"anarkali": [
+"category:kurtas"
+],
+"and": [
+"class:LATE",
+"class:PRICE_WORD"
+],
+"andar": [
+"class:PRICE_WORD"
+],
+"andre": [
+"class:CORRECTION"
+],
+"ane": [
+"class:LATE"
+],
+"ani": [
+"class:LATE"
+],
+"ante": [
+"class:CORRECTION"
+],
+"apparam": [
+"class:LATE"
+],
+"approx": [
+"class:APPROX",
+"class:PRICE_WORD"
+],
+"approximately": [
+"class:APPROX",
+"class:PRICE_WORD"
+],
+"ar": [
+"class:LATE"
+],
+"arai": [
+"class:NUMBER"
+],
+"arekta": [],
+"army": [],
+"arnd": [
+"class:PRICE_WORD"
+],
+"around": [
+"class:APPROX",
+"class:PRICE_WORD"
+],
+"arre": [],
+"as": [],
+"asap": [
+"class:TAIL"
+],
+"ash": [
+"colour:grey"
+],
+"asmani": [
+"colour:blue"
+],
+"assi": [
+"class:NUMBER"
+],
+"at": [
+"class:PRICE_WORD"
+],
+"athaaran": [
+"class:NUMBER"
+],
+"athais": [
+"class:NUMBER"
+],
+"athara": [
+"class:NUMBER"
+],
+"atharah": [
+"class:NUMBER"
+],
+"atharo": [
+"class:NUMBER"
+],
+"athash": [
+"class:NUMBER"
+],
+"athleisure": [],
+"athra": [
+"class:NUMBER"
+],
+"atth": [
+"class:NUMBER"
+],
+"atthais": [
+"class:NUMBER"
+],
+"atthavis": [
+"class:NUMBER"
+],
+"audora": [
+"brand:Audora"
+],
+"aur": [
+"class:LATE"
+],
+"available": [
+"class:TAIL"
+],
+"avoid": [
+"class:NEGATOR"
+],
+"ayiram": [
+"class:NUMBER"
+],
+"baarah": [
+"class:NUMBER"
+],
+"baaran": [
+"class:NUMBER"
+],
+"baat": [],
+"baby": [],
+"back": [],
+"backpack": [
+"category:backpacks"
+],
+"backpacks": [
+"category:backpacks"
+],
+"bad": [],
+"bada": [
+"size:L"
+],
+"badami": [
+"colour:brown"
+],
+"bag": [
+"category:backpacks"
+],
+"bagpack": [
+"category:backpacks"
+],
+"bagpacks": [
+"category:backpacks"
+],
+"bags": [
+"category:backpacks"
+],
+"bangaram": [
+"colour:gold"
+],
+"bangaru": [
+"colour:gold"
+],
+"banna": [],
+"bar": [
+"class:NUMBER"
+],
+"bara": [
+"class:NUMBER"
+],
+"barah": [
+"class:NUMBER"
+],
+"baro": [
+"class:NUMBER"
+],
+"baseball": [],
+"basta": [
+"category:backpacks"
+],
+"batris": [
+"class:NUMBER"
+],
+"batrish": [
+"class:NUMBER"
+],
+"battis": [
+"class:NUMBER"
+],
+"batua": [
+"category:wallets"
+],
+"batuwa": [
+"category:wallets"
+],
+"beach": [],
+"bees": [
+"class:NUMBER"
+],
+"beg": [
+"category:backpacks"
+],
+"beige": [
+"colour:beige"
+],
+"belay": [],
+"belli": [
+"colour:silver"
+],
+"below": [
+"class:PRICE_WORD"
+],
+"bhi": [
+"class:LATE"
+],
+"bhool": [
+"class:CORRECTION"
+],
+"bhoora": [
+"colour:brown"
+],
+"bhoori": [
+"colour:brown"
+],
+"bhukhro": [
+"colour:grey"
+],
+"bhukhru": [
+"colour:grey"
+],
+"bhul": [
+"class:CORRECTION"
+],
+"bhura": [
+"colour:brown"
+],
+"bhure": [
+"colour:brown"
+],
+"bhuri": [
+"colour:brown"
+],
+"bhuro": [
+"colour:brown"
+],
+"bhuru": [
+"colour:brown"
+],
+"biju": [],
+"bilee": [
+"colour:white"
+],
+"bili": [
+"colour:white"
+],
+"billfold": [
+"category:wallets"
+],
+"bilupu": [
+"colour:white"
+],
+"biscuit": [
+"colour:beige"
+],
+"black": [
+"colour:black"
+],
+"blazer": [
+"category:jackets"
+],
+"blu": [
+"colour:blue"
+],
+"blue": [
+"colour:blue"
+],
+"bluish": [
+"colour:blue"
+],
+"blush": [
+"colour:pink"
+],
+"bolechi": [],
+"bomber": [
+"category:jackets"
+],
+"boodida": [
+"colour:grey"
+],
+"boodu": [
+"colour:grey"
+],
+"bottle": [],
+"bottoms": [],
+"bright": [],
+"brown": [
+"colour:brown"
+],
+"btw": [
+"class:LATE"
+],
+"bucks": [
+"class:PRICE_WORD"
+],
+"budget": [
+"class:PRICE_WORD"
+],
+"budida": [
+"colour:grey"
+],
+"budu": [
+"colour:grey"
+],
+"burgundy": [
+"colour:maroon"
+],
+"but": [
+"class:NEGATOR"
+],
+"button": [],
+"button-down": [
+"category:shirts"
+],
+"by": [],
+"byag": [
+"category:backpacks"
+],
+"camel": [
+"colour:tan"
+],
+"cans": [
+"category:headphones"
+],
+"canvas": [],
+"cap": [
+"category:caps"
+],
+"caps": [
+"category:caps"
+],
+"card": [],
+"carrafel": [
+"brand:Carrafel"
+],
+"casual": [],
+"centimeter": [
+"class:UNIT"
+],
+"centimeters": [
+"class:UNIT"
+],
+"centimetre": [
+"class:UNIT"
+],
+"centimetres": [
+"class:UNIT"
+],
+"chaalis": [
+"class:NUMBER"
+],
+"chaandi": [
+"colour:silver"
+],
+"chaar": [
+"class:NUMBER"
+],
+"chah": [
+"class:NUMBER"
+],
+"chahiye": [
+"class:TAIL"
+],
+"chai": [],
+"chalis": [
+"class:NUMBER"
+],
+"chalk": [
+"colour:white"
+],
+"champal": [
+"category:sandals"
+],
+"chandi": [
+"colour:silver"
+],
+"chandicha": [
+"colour:silver"
+],
+"change": [],
+"chappal": [
+"category:sandals"
+],
+"chappalein": [
+"category:sandals"
+],
+"chappali": [
+"category:sandals"
+],
+"chappals": [
+"category:sandals"
+],
+"char": [
+"class:NUMBER"
+],
+"charcoal": [
+"colour:grey"
+],
+"chati": [
+"category:sandals"
+],
+"chaud": [
+"class:NUMBER"
+],
+"chauda": [
+"class:NUMBER"
+],
+"chaudah": [
+"class:NUMBER"
+],
+"chaudan": [
+"class:NUMBER"
+],
+"chautis": [
+"class:NUMBER"
+],
+"che": [
+"class:NUMBER"
+],
+"cheaper": [
+"class:PRICE_WORD"
+],
+"cheppulu": [
+"category:sandals"
+],
+"chepulu": [
+"category:sandals"
+],
+"cherry": [
+"colour:red"
+],
+"cheruppu": [
+"category:sandals"
+],
+"chha": [
+"class:NUMBER"
+],
+"chhah": [
+"class:NUMBER"
+],
+"chhai": [
+"colour:grey"
+],
+"chhatris": [
+"class:NUMBER"
+],
+"chhattis": [
+"class:NUMBER"
+],
+"chhe": [
+"class:NUMBER"
+],
+"chhota": [
+"size:S"
+],
+"chhotrish": [
+"class:NUMBER"
+],
+"chhoy": [
+"class:NUMBER"
+],
+"chila": [
+"category:backpacks"
+],
+"chitta": [
+"colour:white"
+],
+"chitte": [
+"colour:white"
+],
+"chitti": [
+"colour:white"
+],
+"chivappu": [
+"colour:red"
+],
+"chocolate": [
+"colour:brown"
+],
+"choti": [
+"category:sandals"
+],
+"chotris": [
+"class:NUMBER"
+],
+"chouddo": [
+"class:NUMBER"
+],
+"chouttrish": [
+"class:NUMBER"
+],
+"chronograph": [
+"category:watches"
+],
+"chukle": [
+"class:CORRECTION"
+],
+"chuklo": [
+"class:CORRECTION"
+],
+"cm": [
+"class:UNIT"
+],
+"cms": [
+"class:UNIT"
+],
+"coat": [
+"category:jackets"
+],
+"cobalt": [
+"colour:blue"
+],
+"coffee": [
+"colour:brown"
+],
+"cognac": [
+"colour:tan"
+],
+"college": [],
+"colour": [],
+"correction": [
+"class:CORRECTION"
+],
+"court": [],
+"cream": [
+"colour:beige"
+],
+"crew": [],
+"crewneck": [
+"category:t-shirts"
+],
+"crimson": [
+"colour:red"
+],
+"dad": [],
+"daha": [
+"class:NUMBER"
+],
+"daily": [],
+"daptar": [
+"category:backpacks"
+],
+"dapter": [
+"category:backpacks"
+],
+"dark": [],
+"das": [
+"class:NUMBER"
+],
+"day": [
+"class:UNIT"
+],
+"daypack": [
+"category:backpacks"
+],
+"days": [
+"class:UNIT"
+],
+"dedh": [
+"class:NUMBER"
+],
+"dedha": [
+"class:NUMBER"
+],
+"deep": [],
+"delivery": [],
+"denim": [
+"category:jeans"
+],
+"denims": [
+"category:jeans"
+],
+"der": [
+"class:NUMBER"
+],
+"dhaai": [
+"class:NUMBER"
+],
+"dhai": [
+"class:NUMBER"
+],
+"dhobdhobe": [
+"colour:white"
+],
+"dholi": [
+"colour:white"
+],
+"dholo": [
+"colour:white"
+],
+"dholu": [
+"colour:white"
+],
+"dhoosar": [
+"colour:grey"
+],
+"dhusar": [
+"colour:grey"
+],
+"dhusor": [
+"colour:grey"
+],
+"dikhaiye": [
+"class:TAIL"
+],
+"dikhao": [
+"class:TAIL"
+],
+"do": [
+"class:NUMBER"
+],
+"dodh": [
+"class:NUMBER"
+],
+"dosh": [
+"class:NUMBER"
+],
+"double": [],
+"down": [],
+"dpi": [
+"class:UNIT"
+],
+"dress": [
+"category:dresses"
+],
+"dresses": [
+"category:dresses"
+],
+"dus": [
+"class:NUMBER"
+],
+"ear": [],
+"earbuds": [
+"category:headphones"
+],
+"earphone": [
+"category:headphones"
+],
+"earphones": [
+"category:headphones"
+],
+"edu": [
+"class:NUMBER"
+],
+"egaro": [
+"class:NUMBER"
+],
+"eight": [
+"class:NUMBER"
+],
+"eighteen": [
+"class:NUMBER"
+],
+"eighty": [
+"class:NUMBER"
+],
+"ek": [
+"class:NUMBER"
+],
+"ekonis": [
+"class:NUMBER"
+],
+"eleven": [
+"class:NUMBER"
+],
+"elu": [
+"class:NUMBER"
+],
+"emerald": [
+"colour:green"
+],
+"enimidi": [
+"class:NUMBER"
+],
+"entu": [
+"class:NUMBER"
+],
+"erra": [
+"colour:red"
+],
+"errani": [
+"colour:red"
+],
+"erupu": [
+"colour:red"
+],
+"ethnic": [],
+"etle": [
+"class:CORRECTION"
+],
+"ettu": [
+"class:NUMBER"
+],
+"everyday": [],
+"exceeding": [
+"class:PRICE_WORD"
+],
+"except": [
+"class:NEGATOR"
+],
+"extra": [],
+"extra-large": [
+"size:XL"
+],
+"extra-small": [
+"size:XS"
+],
+"ezhu": [
+"class:NUMBER"
+],
+"feet": [
+"class:UNIT"
+],
+"fifteen": [
+"class:NUMBER"
+],
+"fifty": [
+"class:NUMBER"
+],
+"five": [
+"class:NUMBER"
+],
+"flip": [],
+"flip-flops": [
+"category:sandals"
+],
+"flipflops": [
+"category:sandals"
+],
+"floater": [
+"category:sandals"
+],
+"floaters": [
+"category:sandals"
+],
+"flops": [],
+"footwear": [
+"category:running shoes|sneakers"
+],
+"for": [
+"class:PRICE_WORD"
+],
+"forest": [],
+"formal": [],
+"forty": [
+"class:NUMBER"
+],
+"four": [
+"class:NUMBER"
+],
+"fourteen": [
+"class:NUMBER"
+],
+"fourty": [
+"class:NUMBER"
+],
+"frock": [
+"category:dresses"
+],
+"frocks": [
+"category:dresses"
+],
+"ft": [
+"class:UNIT"
+],
+"full": [],
+"gadhuma": [
+"colour:brown"
+],
+"gadiyara": [
+"category:watches"
+],
+"gadiyaram": [
+"category:watches"
+],
+"gal": [],
+"galti": [
+"class:CORRECTION"
+],
+"gb": [
+"class:UNIT"
+],
+"gbs": [
+"class:UNIT"
+],
+"ghadi": [
+"category:watches"
+],
+"ghadiyaal": [
+"category:watches"
+],
+"ghadiyal": [
+"category:watches"
+],
+"ghadiyan": [
+"category:watches"
+],
+"ghadyaal": [
+"category:watches"
+],
+"ghadyal": [
+"category:watches"
+],
+"ghari": [
+"category:watches"
+],
+"ghatt": [
+"class:PRICE_WORD"
+],
+"ghodi": [
+"category:watches"
+],
+"ghori": [
+"category:watches"
+],
+"gig": [
+"class:UNIT"
+],
+"gigabyte": [
+"class:UNIT"
+],
+"gigabytes": [
+"class:UNIT"
+],
+"gigs": [
+"class:UNIT"
+],
+"gm": [
+"class:UNIT"
+],
+"gms": [
+"class:UNIT"
+],
+"godhuma": [
+"colour:brown"
+],
+"golapi": [
+"colour:pink"
+],
+"gold": [
+"colour:gold"
+],
+"golden": [
+"colour:gold"
+],
+"gown": [
+"category:dresses"
+],
+"gowns": [
+"category:dresses"
+],
+"gram": [
+"class:UNIT"
+],
+"grams": [
+"class:UNIT"
+],
+"grand": [
+"class:NUMBER"
+],
+"graphic": [],
+"gray": [
+"colour:grey"
+],
+"green": [
+"colour:green"
+],
+"grey": [
+"colour:grey"
+],
+"gulabi": [
+"colour:pink"
+],
+"gyaarah": [
+"class:NUMBER"
+],
+"gyaaran": [
+"class:NUMBER"
+],
+"gyarah": [
+"class:NUMBER"
+],
+"gyaran": [
+"class:NUMBER"
+],
+"gym": [],
+"haan": [],
+"hai": [],
+"hajaar": [
+"class:NUMBER"
+],
+"hajar": [
+"class:NUMBER"
+],
+"haladi": [
+"colour:yellow"
+],
+"haldi": [
+"colour:yellow"
+],
+"half": [],
+"half-sleeve": [],
+"hannondu": [
+"class:NUMBER"
+],
+"hara": [
+"colour:green"
+],
+"hare": [
+"colour:green"
+],
+"harey": [
+"colour:green"
+],
+"hari": [
+"colour:green"
+],
+"hasir": [
+"colour:green"
+],
+"hasiru": [
+"colour:green"
+],
+"hat": [
+"category:caps"
+],
+"hats": [
+"category:caps"
+],
+"hattu": [
+"class:NUMBER"
+],
+"haversack": [
+"category:backpacks"
+],
+"hawai": [],
+"hazaar": [
+"class:NUMBER"
+],
+"hazar": [
+"class:NUMBER"
+],
+"headphone": [
+"category:headphones"
+],
+"headphones": [
+"category:headphones"
+],
+"headset": [
+"category:headphones"
+],
+"headsets": [
+"category:headphones"
+],
+"heather": [],
+"high": [],
+"hirva": [
+"colour:green"
+],
+"hirve": [
+"colour:green"
+],
+"hirvi": [
+"colour:green"
+],
+"hirwa": [
+"colour:green"
+],
+"hirwi": [
+"colour:green"
+],
+"hold": [],
+"holde": [
+"colour:yellow"
+],
+"holder": [],
+"holud": [
+"colour:yellow"
+],
+"hooded": [],
+"hoodie": [
+"category:hoodies"
+],
+"hoodies": [
+"category:hoodies"
+],
+"hoody": [
+"category:hoodies"
+],
+"hor": [
+"class:LATE"
+],
+"horavo": [
+"brand:Horavo"
+],
+"hot": [],
+"hours": [
+"class:UNIT"
+],
+"hrs": [
+"class:UNIT"
+],
+"hudi": [
+"category:hoodies"
+],
+"hundred": [
+"class:NUMBER"
+],
+"hz": [
+"class:UNIT"
+],
+"i": [],
+"if": [
+"class:TAIL"
+],
+"ilanchivappu": [
+"colour:pink"
+],
+"illa": [
+"class:CORRECTION"
+],
+"inc": [
+"class:UNIT"
+],
+"inch": [
+"class:SIZE_WORD",
+"class:UNIT"
+],
+"inche": [
+"class:UNIT"
+],
+"inches": [
+"class:SIZE_WORD",
+"class:UNIT"
+],
+"inchh": [
+"class:UNIT"
+],
+"inchs": [
+"class:UNIT"
+],
+"ink": [],
+"inka": [
+"class:LATE"
+],
+"inkoti": [
+"class:LATE"
+],
+"innondu": [
+"class:LATE"
+],
+"innoru": [
+"class:LATE"
+],
+"inr": [
+"class:PRICE_WORD"
+],
+"instead": [
+"class:CORRECTION"
+],
+"is": [],
+"it": [],
+"ivory": [
+"colour:white"
+],
+"jacket": [
+"category:jackets"
+],
+"jackets": [
+"category:jackets"
+],
+"jaiket": [
+"category:jackets"
+],
+"jaket": [
+"category:jackets"
+],
+"jean": [
+"category:jeans"
+],
+"jeans": [
+"category:jeans"
+],
+"jeens": [
+"category:jeans"
+],
+"jet": [],
+"jet-black": [
+"colour:black"
+],
+"jins": [
+"category:jeans"
+],
+"jogger": [
+"category:track pants"
+],
+"joggers": [
+"category:track pants"
+],
+"jogging": [],
+"joota": [
+"category:running shoes|sneakers"
+],
+"joote": [
+"category:running shoes|sneakers"
+],
+"jootey": [
+"category:running shoes|sneakers"
+],
+"juta": [
+"category:running shoes|sneakers"
+],
+"jute": [
+"category:running shoes|sneakers"
+],
+"jutey": [
+"category:running shoes|sneakers"
+],
+"jutte": [
+"category:running shoes|sneakers"
+],
+"jutti": [
+"category:running shoes|sneakers"
+],
+"juttiyan": [
+"category:running shoes|sneakers"
+],
+"ka": [
+"class:PRICE_WORD"
+],
+"kaadu": [
+"class:CORRECTION"
+],
+"kaala": [
+"colour:black"
+],
+"kaale": [
+"colour:black"
+],
+"kaali": [
+"colour:black"
+],
+"kaalo": [
+"colour:black"
+],
+"kaalu": [
+"colour:black"
+],
+"kaapi": [
+"colour:brown"
+],
+"kadigaram": [
+"category:watches"
+],
+"kadu": [
+"class:CORRECTION"
+],
+"kala": [
+"colour:black"
+],
+"kale": [
+"colour:black"
+],
+"kali": [
+"colour:black"
+],
+"kalo": [
+"colour:black"
+],
+"kalu": [
+"colour:black"
+],
+"kam": [
+"class:PRICE_WORD"
+],
+"kamar": [
+"class:SIZE_WORD"
+],
+"kameez": [
+"category:kurtas"
+],
+"kami": [
+"class:PRICE_WORD"
+],
+"kandu": [
+"colour:brown"
+],
+"kappu": [
+"colour:black"
+],
+"kapu": [
+"colour:black"
+],
+"karda": [
+"colour:grey"
+],
+"karuppu": [
+"colour:black"
+],
+"karupu": [
+"colour:black"
+],
+"kathai": [
+"colour:brown"
+],
+"kempu": [
+"colour:red"
+],
+"kesar": [
+"brand:Kesar Loom"
+],
+"kg": [
+"class:UNIT"
+],
+"kgs": [
+"class:UNIT"
+],
+"khaki": [
+"colour:beige"
+],
+"khoyeri": [
+"colour:brown"
+],
+"kicks": [
+"category:sneakers"
+],
+"kilo": [
+"class:UNIT"
+],
+"kilogram": [
+"class:UNIT"
+],
+"kilograms": [
+"class:UNIT"
+],
+"kilos": [
+"class:UNIT"
+],
+"knapsack": [
+"category:backpacks"
+],
+"kom": [
+"class:PRICE_WORD"
+],
+"komor": [
+"class:SIZE_WORD"
+],
+"kotha": [],
+"kudova": [
+"brand:Kudova"
+],
+"kulla": [
+"class:PRICE_WORD"
+],
+"kurta": [
+"category:kurtas"
+],
+"kurtas": [
+"category:kurtas"
+],
+"kurti": [
+"category:kurtas"
+],
+"kurtis": [
+"category:kurtas"
+],
+"kya": [],
+"l": [
+"size:L"
+],
+"laal": [
+"colour:red"
+],
+"laali": [
+"colour:red"
+],
+"lac": [
+"class:NUMBER"
+],
+"lakh": [
+"class:NUMBER"
+],
+"lal": [
+"colour:red"
+],
+"lalsar": [
+"colour:red"
+],
+"laptop": [],
+"large": [
+"size:L"
+],
+"ledgerly": [
+"brand:Ledgerly"
+],
+"lemon": [
+"colour:yellow"
+],
+"less": [
+"class:PRICE_WORD"
+],
+"lg": [
+"size:L"
+],
+"lifestyle": [],
+"light": [],
+"lili": [
+"colour:green"
+],
+"lilo": [
+"colour:green"
+],
+"lilu": [
+"colour:green"
+],
+"limit": [
+"class:PRICE_WORD"
+],
+"linen": [],
+"liter": [
+"class:UNIT"
+],
+"litr": [
+"class:UNIT"
+],
+"litre": [
+"class:UNIT"
+],
+"litres": [
+"class:UNIT"
+],
+"loar": [
+"category:track pants"
+],
+"loom": [
+"brand:Kesar Loom"
+],
+"loomsy": [
+"brand:Loomsy"
+],
+"lopala": [
+"class:PRICE_WORD"
+],
+"lopu": [
+"class:PRICE_WORD"
+],
+"low": [],
+"lower": [
+"category:track pants",
+"class:PRICE_WORD"
+],
+"lowers": [
+"category:track pants"
+],
+"lrg": [
+"size:L"
+],
+"ltr": [
+"class:UNIT"
+],
+"ltrs": [
+"class:UNIT"
+],
+"lts": [
+"class:UNIT"
+],
+"lumens": [
+"class:UNIT"
+],
+"m": [
+"size:M"
+],
+"maap": [
+"class:SIZE_WORD"
+],
+"mah": [
+"class:UNIT"
+],
+"make": [],
+"manibag": [
+"category:wallets"
+],
+"manjal": [
+"colour:yellow"
+],
+"manjel": [
+"colour:yellow"
+],
+"marathon": [],
+"marokati": [
+"class:LATE"
+],
+"maroon": [
+"colour:maroon"
+],
+"matlab": [
+"class:CORRECTION"
+],
+"matte": [
+"class:LATE"
+],
+"mattondu": [
+"class:LATE"
+],
+"max": [
+"class:PRICE_WORD"
+],
+"maxi": [
+"category:dresses"
+],
+"maximum": [
+"class:PRICE_WORD"
+],
+"mb": [
+"class:UNIT"
+],
+"md": [
+"size:M"
+],
+"mean": [],
+"meant": [],
+"med": [
+"size:M"
+],
+"medium": [
+"size:M"
+],
+"megabyte": [
+"class:UNIT"
+],
+"megapixel": [
+"class:UNIT"
+],
+"mehrin": [
+"brand:Mehrin"
+],
+"mehroon": [
+"colour:maroon"
+],
+"metallic": [],
+"meter": [
+"class:UNIT"
+],
+"meters": [
+"class:UNIT"
+],
+"metre": [
+"class:UNIT"
+],
+"mha": [
+"class:UNIT"
+],
+"mhanje": [
+"class:CORRECTION"
+],
+"midi": [
+"category:dresses"
+],
+"midnight": [
+"colour:navy"
+],
+"milega": [
+"class:TAIL"
+],
+"military": [],
+"milky": [],
+"mistake": [],
+"ml": [
+"class:UNIT"
+],
+"mm": [
+"class:UNIT"
+],
+"moddhe": [
+"class:PRICE_WORD"
+],
+"money": [],
+"moneybag": [
+"category:wallets"
+],
+"month": [
+"class:UNIT"
+],
+"months": [
+"class:UNIT"
+],
+"more": [
+"class:PRICE_WORD"
+],
+"moss": [],
+"most": [
+"class:PRICE_WORD"
+],
+"mp": [
+"class:UNIT"
+],
+"mustard": [
+"colour:yellow"
+],
+"my": [],
+"na": [],
+"naale": [
+"class:LATE"
+],
+"naap": [
+"class:SIZE_WORD"
+],
+"nabbe": [
+"class:NUMBER"
+],
+"nahi": [
+"class:CORRECTION"
+],
+"nahin": [
+"class:CORRECTION"
+],
+"nako": [
+"class:CORRECTION"
+],
+"nallani": [
+"colour:black"
+],
+"nalupu": [
+"colour:black"
+],
+"nau": [
+"class:NUMBER"
+],
+"nav": [
+"class:NUMBER"
+],
+"navy": [
+"colour:navy"
+],
+"navy-blue": [
+"colour:navy"
+],
+"navyblue": [
+"colour:navy"
+],
+"nearly": [
+"class:APPROX",
+"class:PRICE_WORD"
+],
+"neck": [],
+"need": [],
+"neel": [
+"colour:blue"
+],
+"neela": [
+"colour:blue"
+],
+"neelam": [
+"colour:blue"
+],
+"neele": [
+"colour:blue"
+],
+"neeli": [
+"colour:blue"
+],
+"neelirangu": [
+"colour:blue"
+],
+"nil": [
+"colour:blue"
+],
+"nila": [
+"colour:blue"
+],
+"nilche": [
+"colour:blue"
+],
+"nile": [
+"colour:blue"
+],
+"nili": [
+"colour:blue"
+],
+"nilo": [
+"colour:blue"
+],
+"nilu": [
+"colour:blue"
+],
+"nilya": [
+"colour:blue"
+],
+"nine": [
+"class:NUMBER"
+],
+"nineteen": [
+"class:NUMBER"
+],
+"ninety": [
+"class:NUMBER"
+],
+"no": [
+"class:CORRECTION",
+"class:SIZE_WORD"
+],
+"nooru": [
+"class:NUMBER"
+],
+"northweft": [
+"brand:Northweft"
+],
+"not": [
+"class:CORRECTION",
+"class:NEGATOR"
+],
+"nothing": [
+"class:TAIL"
+],
+"noy": [
+"class:NUMBER"
+],
+"nude": [
+"colour:beige"
+],
+"number": [
+"class:SIZE_WORD"
+],
+"oatmeal": [
+"colour:beige"
+],
+"ochu": [
+"class:PRICE_WORD"
+],
+"of": [
+"class:PRICE_WORD"
+],
+"off": [],
+"off-white": [
+"colour:white"
+],
+"office": [],
+"ognis": [
+"class:NUMBER"
+],
+"oh": [],
+"olage": [
+"class:PRICE_WORD"
+],
+"olive": [
+"colour:olive"
+],
+"olive-green": [
+"colour:olive"
+],
+"ombadhu": [
+"class:NUMBER"
+],
+"ombattu": [
+"class:NUMBER"
+],
+"ombodhu": [
+"class:NUMBER"
+],
+"on": [],
+"onbadhu": [
+"class:NUMBER"
+],
+"one": [
+"class:NUMBER"
+],
+"one-piece": [
+"category:dresses"
+],
+"only": [
+"class:PRICE_WORD"
+],
+"onyx": [
+"colour:black"
+],
+"oops": [
+"class:CORRECTION"
+],
+"open": [],
+"open-toe": [],
+"or": [
+"class:PRICE_WORD"
+],
+"over": [
+"class:PRICE_WORD"
+],
+"over-ear": [
+"category:headphones"
+],
+"oxblood": [
+"colour:maroon"
+],
+"oxford": [],
+"paakit": [
+"category:wallets"
+],
+"paanch": [
+"class:NUMBER"
+],
+"pacevo": [
+"brand:Pacevo"
+],
+"pacha": [
+"colour:green"
+],
+"pachaas": [
+"class:NUMBER"
+],
+"pachai": [
+"colour:green"
+],
+"pachas": [
+"class:NUMBER"
+],
+"pachchai": [
+"colour:green"
+],
+"pachchees": [
+"class:NUMBER"
+],
+"pachchi": [
+"class:NUMBER"
+],
+"pachees": [
+"class:NUMBER"
+],
+"pachis": [
+"class:NUMBER"
+],
+"pack": [
+"class:UNIT"
+],
+"packwise": [
+"brand:Packwise"
+],
+"padakondu": [
+"class:NUMBER"
+],
+"padhu": [
+"class:NUMBER"
+],
+"padi": [
+"class:NUMBER"
+],
+"padinonnu": [
+"class:NUMBER"
+],
+"pai": [
+"category:backpacks"
+],
+"paintees": [
+"class:NUMBER"
+],
+"paintis": [
+"class:NUMBER"
+],
+"pair": [],
+"pairs": [],
+"pakeet": [
+"category:wallets"
+],
+"pakit": [
+"category:wallets"
+],
+"panch": [
+"class:NUMBER"
+],
+"pandar": [
+"class:NUMBER"
+],
+"pandhara": [
+"colour:white"
+],
+"pandhra": [
+"class:NUMBER",
+"colour:white"
+],
+"pandhre": [
+"colour:white"
+],
+"pandhri": [
+"colour:white"
+],
+"pandra": [
+"class:NUMBER"
+],
+"pandrah": [
+"class:NUMBER"
+],
+"pandran": [
+"class:NUMBER"
+],
+"pant": [],
+"pants": [],
+"parka": [
+"category:jackets"
+],
+"paryant": [
+"class:PRICE_WORD"
+],
+"pasupu": [
+"colour:yellow"
+],
+"pathinonnu": [
+"class:NUMBER"
+],
+"pathu": [
+"class:NUMBER"
+],
+"paune": [
+"class:NUMBER"
+],
+"pazhupu": [
+"colour:brown"
+],
+"pcs": [
+"class:UNIT"
+],
+"peach": [],
+"peela": [
+"colour:yellow"
+],
+"peele": [
+"colour:yellow"
+],
+"peeli": [
+"colour:yellow"
+],
+"peksha": [
+"class:PRICE_WORD"
+],
+"percent": [
+"class:UNIT"
+],
+"phones": [],
+"piece": [],
+"pieces": [
+"class:UNIT"
+],
+"pila": [
+"colour:yellow"
+],
+"pili": [
+"colour:yellow"
+],
+"pilo": [
+"colour:yellow"
+],
+"pilu": [
+"colour:yellow"
+],
+"pink": [
+"colour:pink"
+],
+"pishvi": [
+"category:backpacks"
+],
+"pitch": [],
+"pivla": [
+"colour:yellow"
+],
+"pivle": [
+"colour:yellow"
+],
+"pivli": [
+"colour:yellow"
+],
+"piwla": [
+"colour:yellow"
+],
+"please": [
+"class:TAIL"
+],
+"plimsolls": [
+"category:sneakers"
+],
+"plus": [
+"class:LATE"
+],
+"polo": [
+"category:t-shirts"
+],
+"polos": [
+"category:t-shirts"
+],
+"ponero": [
+"class:NUMBER"
+],
+"porjonto": [
+"class:PRICE_WORD"
+],
+"powder": [],
+"price": [
+"class:PRICE_WORD"
+],
+"puffer": [
+"category:jackets"
+],
+"pullover": [
+"category:hoodies"
+],
+"pullovers": [
+"category:hoodies"
+],
+"pure": [],
+"purse": [
+"category:wallets"
+],
+"purses": [
+"category:wallets"
+],
+"quick": [],
+"raakhodi": [
+"colour:grey"
+],
+"race": [],
+"rain": [],
+"rakhadi": [
+"colour:grey"
+],
+"rakhdi": [
+"colour:grey"
+],
+"rakhodi": [
+"colour:grey"
+],
+"rang": [],
+"rangacha": [],
+"rather": [
+"class:CORRECTION"
+],
+"red": [
+"colour:red"
+],
+"road": [],
+"road-running": [],
+"rong": [],
+"rose": [
+"colour:pink"
+],
+"roughly": [
+"class:APPROX",
+"class:PRICE_WORD"
+],
+"round": [],
+"royal": [],
+"rpm": [
+"class:UNIT"
+],
+"rs": [
+"class:PRICE_WORD"
+],
+"rucksack": [
+"category:backpacks"
+],
+"rucksacks": [
+"category:backpacks"
+],
+"ruko": [
+"class:CORRECTION"
+],
+"runner": [
+"category:running shoes"
+],
+"runners": [
+"category:running shoes"
+],
+"running": [],
+"rupali": [
+"colour:silver"
+],
+"rupay": [
+"class:PRICE_WORD"
+],
+"rupaye": [
+"class:PRICE_WORD"
+],
+"rupees": [
+"class:PRICE_WORD"
+],
+"rupero": [
+"colour:silver"
+],
+"s": [
+"size:S"
+],
+"saada": [
+"colour:white"
+],
+"saade": [
+"class:NUMBER"
+],
+"saadha": [
+"class:NUMBER"
+],
+"saadhe": [
+"class:NUMBER"
+],
+"saambal": [
+"colour:grey"
+],
+"saat": [
+"class:NUMBER"
+],
+"saath": [
+"class:NUMBER"
+],
+"saavira": [
+"class:NUMBER"
+],
+"sabuj": [
+"colour:green"
+],
+"sada": [
+"colour:white"
+],
+"sade": [
+"class:NUMBER"
+],
+"sadhe": [
+"class:NUMBER"
+],
+"safaid": [
+"colour:white"
+],
+"safed": [
+"colour:white"
+],
+"safedi": [
+"colour:white"
+],
+"saha": [
+"class:NUMBER"
+],
+"said": [],
+"saij": [
+"class:SIZE_WORD"
+],
+"sais": [
+"class:SIZE_WORD"
+],
+"saiz": [
+"class:SIZE_WORD"
+],
+"saleti": [
+"colour:grey"
+],
+"sambal": [
+"colour:grey"
+],
+"sanchi": [
+"category:backpacks"
+],
+"sand": [
+"colour:beige"
+],
+"sandal": [
+"category:sandals"
+],
+"sandals": [
+"category:sandals"
+],
+"sare": [
+"class:NUMBER"
+],
+"satar": [
+"class:NUMBER"
+],
+"sataran": [
+"class:NUMBER"
+],
+"satra": [
+"class:NUMBER"
+],
+"satrah": [
+"class:NUMBER"
+],
+"satt": [
+"class:NUMBER"
+],
+"sattar": [
+"class:NUMBER"
+],
+"sau": [
+"class:NUMBER"
+],
+"sava": [
+"class:NUMBER"
+],
+"savaa": [
+"class:NUMBER"
+],
+"savira": [
+"class:NUMBER"
+],
+"scarlet": [
+"colour:red"
+],
+"school": [],
+"scratch": [],
+"se": [
+"class:PRICE_WORD"
+],
+"second": [],
+"seruppu": [
+"category:sandals"
+],
+"set": [],
+"seven": [
+"class:NUMBER"
+],
+"seventeen": [
+"class:NUMBER"
+],
+"seventy": [
+"class:NUMBER"
+],
+"shaada": [
+"colour:white"
+],
+"shacket": [
+"category:jackets"
+],
+"shada": [
+"colour:white"
+],
+"shambhar": [
+"class:NUMBER"
+],
+"shart": [
+"category:shirts"
+],
+"she": [
+"class:NUMBER"
+],
+"shirt": [
+"category:shirts"
+],
+"shirts": [
+"category:shirts"
+],
+"sho": [
+"class:NUMBER"
+],
+"shoe": [
+"category:running shoes|sneakers"
+],
+"shoes": [
+"category:running shoes|sneakers"
+],
+"sholo": [
+"class:NUMBER"
+],
+"shubhra": [
+"colour:white"
+],
+"shwet": [
+"colour:white"
+],
+"silver": [
+"colour:silver"
+],
+"silvery": [
+"colour:silver"
+],
+"sivappu": [
+"colour:red"
+],
+"sivapu": [
+"colour:red"
+],
+"six": [
+"class:NUMBER"
+],
+"sixteen": [
+"class:NUMBER"
+],
+"sixty": [
+"class:NUMBER"
+],
+"size": [
+"class:SIZE_WORD"
+],
+"skate": [],
+"skinny": [],
+"sky": [],
+"slate": [
+"colour:grey"
+],
+"sleeve": [],
+"sleti": [
+"colour:grey"
+],
+"slide": [
+"category:sandals"
+],
+"slider": [
+"category:sandals"
+],
+"sliders": [
+"category:sandals"
+],
+"slides": [
+"category:sandals"
+],
+"slim": [],
+"slipper": [
+"category:sandals"
+],
+"slippers": [
+"category:sandals"
+],
+"sm": [
+"size:S"
+],
+"small": [
+"size:S"
+],
+"smartwatch": [
+"category:watches"
+],
+"smoke": [
+"colour:grey"
+],
+"smokey": [],
+"smoky": [
+"colour:grey"
+],
+"snapback": [
+"category:caps"
+],
+"sneaker": [
+"category:sneakers"
+],
+"sneakers": [
+"category:sneakers"
+],
+"snow": [
+"colour:white"
+],
+"so": [
+"class:NUMBER"
+],
+"sobuj": [
+"colour:green"
+],
+"sol": [
+"class:NUMBER"
+],
+"sola": [
+"class:NUMBER"
+],
+"solah": [
+"class:NUMBER"
+],
+"solan": [
+"class:NUMBER"
+],
+"sonali": [
+"colour:gold"
+],
+"sonera": [
+"colour:gold"
+],
+"soneri": [
+"colour:gold"
+],
+"sonquil": [
+"brand:Sonquil"
+],
+"sorry": [
+"class:CORRECTION"
+],
+"sotero": [
+"class:NUMBER"
+],
+"spend": [
+"class:PRICE_WORD"
+],
+"sport": [],
+"sports": [],
+"steel": [],
+"straight": [],
+"strappy": [],
+"street": [],
+"strike": [],
+"strydo": [
+"brand:Strydo"
+],
+"sudhi": [
+"class:PRICE_WORD"
+],
+"sufaid": [
+"colour:white"
+],
+"suit": [],
+"suleti": [
+"colour:grey"
+],
+"sunahra": [
+"colour:gold"
+],
+"sundress": [
+"category:dresses"
+],
+"sunehra": [
+"colour:gold"
+],
+"sunehri": [
+"colour:gold"
+],
+"sweat": [],
+"sweatpants": [
+"category:track pants"
+],
+"sweatshirt": [
+"category:hoodies"
+],
+"sweatshirts": [
+"category:hoodies"
+],
+"sz": [
+"class:SIZE_WORD"
+],
+"t": [],
+"t-shirt": [
+"category:t-shirts"
+],
+"t-shirts": [
+"category:t-shirts"
+],
+"tak": [
+"class:PRICE_WORD"
+],
+"tan": [
+"colour:tan"
+],
+"tanaka": [
+"class:PRICE_WORD"
+],
+"tanaro": [
+"brand:Tanaro"
+],
+"tank": [],
+"tapkiri": [
+"colour:brown"
+],
+"tb": [
+"class:UNIT"
+],
+"te": [],
+"tee": [
+"category:t-shirts"
+],
+"tee-shirt": [
+"category:t-shirts"
+],
+"teen": [
+"class:NUMBER"
+],
+"tees": [
+"category:t-shirts",
+"class:NUMBER"
+],
+"teeshirt": [
+"category:t-shirts"
+],
+"tella": [
+"colour:white"
+],
+"tellati": [
+"colour:white"
+],
+"telupu": [
+"colour:white"
+],
+"ten": [
+"class:NUMBER"
+],
+"ter": [
+"class:NUMBER"
+],
+"tera": [
+"class:NUMBER"
+],
+"teraan": [
+"class:NUMBER"
+],
+"terah": [
+"class:NUMBER"
+],
+"tero": [
+"class:NUMBER"
+],
+"thamba": [
+"class:CORRECTION"
+],
+"than": [
+"class:PRICE_WORD"
+],
+"thanga": [
+"colour:gold"
+],
+"thangam": [
+"colour:gold"
+],
+"thank": [
+"class:TAIL"
+],
+"thanks": [
+"class:TAIL"
+],
+"that": [],
+"the": [],
+"thello": [
+"category:backpacks"
+],
+"thelo": [
+"category:backpacks"
+],
+"thing": [],
+"thirteen": [
+"class:NUMBER"
+],
+"thirty": [
+"class:NUMBER"
+],
+"thoppi": [
+"category:caps"
+],
+"thought": [],
+"thousand": [
+"class:NUMBER"
+],
+"three": [
+"class:NUMBER"
+],
+"ti": [],
+"tikkra": [
+"brand:Tikkra"
+],
+"till": [
+"class:PRICE_WORD"
+],
+"timepiece": [
+"category:watches"
+],
+"timepieces": [
+"category:watches"
+],
+"tin": [
+"class:NUMBER"
+],
+"tirish": [
+"class:NUMBER"
+],
+"tishart": [
+"category:t-shirts"
+],
+"to": [
+"class:PRICE_WORD"
+],
+"toe": [],
+"tommidi": [
+"class:NUMBER"
+],
+"top": [],
+"topi": [
+"category:caps"
+],
+"tops": [],
+"track": [],
+"tracker": [],
+"trackers": [
+"category:track pants"
+],
+"trackies": [
+"category:track pants"
+],
+"trackpant": [
+"category:track pants"
+],
+"trackpants": [
+"category:track pants"
+],
+"tracks": [
+"category:track pants"
+],
+"tracksuit": [],
+"trail": [],
+"trainer": [
+"category:running shoes|sneakers"
+],
+"trainers": [
+"category:running shoes|sneakers"
+],
+"training": [],
+"travel": [],
+"trees": [
+"class:NUMBER"
+],
+"tris": [
+"class:NUMBER"
+],
+"trucker": [],
+"tshirt": [
+"category:t-shirts"
+],
+"tshirts": [
+"category:t-shirts"
+],
+"tupi": [
+"category:caps"
+],
+"twelve": [
+"class:NUMBER"
+],
+"twenty": [
+"class:NUMBER"
+],
+"two": [
+"class:NUMBER"
+],
+"uk": [
+"class:SIZE_WORD"
+],
+"ulla": [
+"class:PRICE_WORD"
+],
+"under": [
+"class:PRICE_WORD"
+],
+"unees": [
+"class:NUMBER"
+],
+"unish": [
+"class:NUMBER"
+],
+"unni": [
+"class:NUMBER"
+],
+"unnis": [
+"class:NUMBER"
+],
+"up": [
+"class:PRICE_WORD"
+],
+"upar": [
+"class:PRICE_WORD"
+],
+"upto": [
+"class:PRICE_WORD"
+],
+"urbanyx": [
+"brand:Urbanyx"
+],
+"urgent": [
+"class:TAIL"
+],
+"urgently": [
+"class:TAIL"
+],
+"us": [
+"class:SIZE_WORD"
+],
+"v": [
+"class:UNIT"
+],
+"vadli": [
+"colour:blue"
+],
+"vahana": [
+"category:sandals"
+],
+"vanda": [
+"class:NUMBER"
+],
+"vandala": [
+"class:NUMBER"
+],
+"vandalu": [
+"class:NUMBER"
+],
+"varaikkum": [
+"class:PRICE_WORD"
+],
+"varaku": [
+"class:PRICE_WORD"
+],
+"velai": [
+"colour:white"
+],
+"vella": [
+"colour:white"
+],
+"vellai": [
+"colour:white"
+],
+"velli": [
+"colour:silver"
+],
+"velu": [
+"class:NUMBER"
+],
+"vendi": [
+"colour:silver"
+],
+"vest": [],
+"veyyi": [
+"class:NUMBER"
+],
+"vishayam": [],
+"volt": [
+"class:UNIT"
+],
+"volts": [
+"class:UNIT"
+],
+"w": [
+"class:UNIT"
+],
+"waist": [
+"class:SIZE_WORD"
+],
+"wait": [
+"class:CORRECTION"
+],
+"wala": [],
+"wali": [],
+"wallet": [
+"category:wallets"
+],
+"wallets": [
+"category:wallets"
+],
+"watch": [
+"category:watches"
+],
+"watches": [
+"category:watches"
+],
+"watt": [
+"class:UNIT"
+],
+"watts": [
+"class:UNIT"
+],
+"wavlo": [
+"brand:Wavlo"
+],
+"way": [],
+"white": [
+"colour:white"
+],
+"whoops": [
+"class:CORRECTION"
+],
+"windbreaker": [
+"category:jackets"
+],
+"windcheater": [
+"category:jackets"
+],
+"wine": [
+"colour:maroon"
+],
+"wireless": [],
+"within": [
+"class:PRICE_WORD"
+],
+"without": [
+"class:NEGATOR"
+],
+"woh": [],
+"work": [],
+"wrist": [],
+"wristwatch": [
+"category:watches"
+],
+"wristwatches": [
+"category:watches"
+],
+"x": [],
+"x-l": [
+"size:XL"
+],
+"x-large": [
+"size:XL"
+],
+"x-small": [
+"size:XS"
+],
+"xl": [
+"size:XL"
+],
+"xlarge": [
+"size:XL"
+],
+"xs": [
+"size:XS"
+],
+"xsmall": [
+"size:XS"
+],
+"xx": [],
+"xx-large": [
+"size:XXL"
+],
+"xxl": [
+"size:XXL"
+],
+"xxlarge": [
+"size:XXL"
+],
+"year": [
+"class:UNIT"
+],
+"years": [
+"class:UNIT"
+],
+"yellow": [
+"colour:yellow"
+],
+"zentrail": [
+"brand:Zentrail"
+],
+"zero": [
+"class:NUMBER"
+],
+"zip": [],
+"zip-through": [],
+"zip-up": [],
+"zyada": [
+"class:PRICE_WORD"
+]
+}
+}

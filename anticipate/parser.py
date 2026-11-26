@@ -6,7 +6,10 @@ where each slot was last set, open correction cues, and whether the prefix ends 
 of a phrase that could still change a slot ("pending").
 """
 import difflib
+import json
+import os
 import re
+from pathlib import Path
 from dataclasses import dataclass, field
 
 from lexicon import (CATEGORY_PHRASES, COLOUR_PHRASES, LETTER_SIZE_PHRASES, UNITS, SCALES, FRACTIONS,
@@ -187,6 +190,11 @@ class Lexicon:
                             len({self._slot_of(x) for x in v}) == 1}
         self.known_words |= set(REGIONAL_MARKERS)
         self._build_corrector()
+        self.variants = {}
+        vpath = Path(__file__).with_name("variants.json")
+        if vpath.exists() and os.environ.get("AGENT_VARIANTS", "1") != "0":
+            self.variants = json.loads(vpath.read_text())["forms"]
+            self.word_codes = json.loads(Path(__file__).with_name("codes.json").read_text())["words"]
 
     # ------------------------------------------------------------------ typo correction
     def _build_corrector(self):
@@ -254,13 +262,30 @@ class Lexicon:
             return [m.group(1), m.group(2)]
         if code_mixed:
             t = self.canon(t)
-        if t in self.known_words or not t.isalpha() or len(t) < 4 or t in STOP:
+        if t in self.known_words or t in STOP or not t.replace("-", "").isalpha():
+            return [t]
+        v = self.lookup_variant(t)
+        if v:
+            return v
+        if len(t) < 4:
             return [t]
         f = self.fix(t)
         if f:
             return [f]
         s = self.split(t)
         return s if s else [t]
+
+    def lookup_variant(self, t):
+        """Offline variant index: typed form -> canonical word(s); None if unknown or ambiguous."""
+        entries = self.variants.get(t)
+        if not entries:
+            return None
+        best = entries[0][1]
+        top = [w for w, c in entries if c <= best + 0.05]
+        meanings = {tuple(self.word_codes.get(w.split("+")[0], [])) or (w,) for w in top}
+        if len(meanings) > 1:
+            return None                        # e.g. a form that is equally black or blue: don't guess
+        return top[0].split("+")
 
     def _slot_of(self, w):
         for slot, table in self.tables:
