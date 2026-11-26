@@ -9,6 +9,7 @@ Reads INCEPTION_API_KEY / INCEPTION_BASE_URL / INCEPTION_MODEL from the environm
 import hashlib
 import json
 import os
+import random
 import re
 import time
 import urllib.error
@@ -32,7 +33,7 @@ def _env():
     return env
 
 
-def ask(prompt, max_tokens=4000, temperature=None, tag="", retries=3, extra=None):
+def ask(prompt, max_tokens=4000, temperature=None, tag="", retries=10, extra=None):
     """Return (text, usage, cached). Raises after `retries` failures."""
     env = _env()
     body = {"model": env.get("INCEPTION_MODEL", "mercury-3"), "max_tokens": max_tokens,
@@ -55,7 +56,15 @@ def ask(prompt, max_tokens=4000, temperature=None, tag="", retries=3, extra=None
         t0 = time.time()
         try:
             r = json.load(urllib.request.urlopen(req, timeout=90))
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+        except urllib.error.HTTPError as e:
+            last = e
+            wait = 2 ** min(attempt, 5)
+            if e.code == 429:                  # rate limited: honour Retry-After if given
+                ra = e.headers.get("Retry-After")
+                wait = float(ra) if ra and ra.replace(".", "").isdigit() else max(wait, 5)
+            time.sleep(wait + random.random())
+            continue
+        except (urllib.error.URLError, TimeoutError) as e:
             last = e
             time.sleep(2 * (attempt + 1))
             continue

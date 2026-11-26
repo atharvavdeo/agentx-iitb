@@ -15,16 +15,16 @@ F = json.load(open(ROOT / "anticipate/variants.json"))["forms"]
 lex = Lexicon(Facets(ROOT / "ps1-anticipatory-commerce/catalogue.csv").brands)
 
 MUST_MAP = {  # typed form -> canonical word it must reach (best entry)
-    "blk": "black", "wht": "white", "nvy": "navy", "snkrs": "sneakers", "sneekers": "sneakers",
+    "blk": "black", "nvy": "navy", "snkrs": "sneakers", "sneekers": "sneakers",
     "hodie": "hoodie", "kurtha": "kurta", "blcak": "black", "pacivo": "pacevo", "kudowa": "kudova",
     "urbanix": "urbanyx", "lomsy": "loomsy", "shooes": "shoes", "grean": "green", "bleu": "blue",
     "sliperz": "slippers", "bakpak": "backpack",
 }
-MUST_NOT = ["wife", "jaldi", "yaar", "kavali", "wale", "paas", "snickers", "brother", "office"]
+MUST_NOT = ["wht", "ton", "nay", "wife", "jaldi", "yaar", "kavali", "wale", "paas", "snickers", "brother", "office"]
 PARSES = [  # request -> expected slots subset
     ("blk pacivo snkrs uk9 undr 4k", {"colour": "black", "brand": "Pacevo", "category": "sneakers", "size": "9"}),
     ("nvy bleu hodie lrage", {"colour": "navy", "category": "hoodies", "size": "L"}),
-    ("wht kurtha frm tanaro sz M", {"colour": "white", "category": "kurtas", "brand": "Tanaro", "size": "M"}),
+    ("white kurtha frm tanaro sz M", {"colour": "white", "category": "kurtas", "brand": "Tanaro", "size": "M"}),
     ("for my wife a maroon Mehrin dress", {"colour": "maroon", "brand": "Mehrin", "category": "dresses"}),
     ("bhaiya jaldi kaala joote size 9 dikhao", {"colour": "black", "size": "9"}),
     ("black 6 inch phone", {"colour": "black", "size": None}),

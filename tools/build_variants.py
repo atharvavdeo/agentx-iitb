@@ -209,6 +209,41 @@ def seed_words(codes):
     return {w: s for w, s in seeds.items() if re.fullmatch(r"[a-z][a-z\-]*", w)}
 
 
+def _dl(a, b):
+    d = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) + 1):
+        d[i][0] = i
+    for j in range(len(b) + 1):
+        d[0][j] = j
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[-1][-1]
+
+
+# very common short words in English / Hinglish / Punjabi requests that must never be read as products
+COMMON = """the a an and or but to of in on at by for from with is are was am be it its this that than then
+them they there their these those what when where which who why how not no yes yeah ok okay pls plz
+want need show find get give buy have has had any some one two size under over below above about only
+also just very more less much many like love good nice best new old my me you your our his her
+ton te tak se kam hai haan na nahi ji da di de ka ki ke ko mein main bhi aur ya to jo woh yeh ek
+than thn then nay nah nope tan""".split()
+
+
+def too_close_to_ordinary(v, target, ordinary_by_len):
+    """Short forms that sit closer to an everyday word than to the target ('ton', 'tahn', 'nay') are unsafe."""
+    if len(v) > 5:
+        return False
+    dt = _dl(v, target)
+    for L in (len(v) - 1, len(v), len(v) + 1):
+        for o in ordinary_by_len.get(L, ()):
+            if o != target and _dl(v, o) < dt and _dl(v, o) <= 1:
+                return True
+    return False
+
+
 def protected_words(seeds):
     """Ordinary words people type for other things: never treated as a variant of something else."""
     prot = set(STOP) | set(REGIONAL_MARKERS)
@@ -232,9 +267,13 @@ def main():
     seeds = seed_words(codes)
     prot = protected_words(seeds)
     forms = defaultdict(dict)                        # form -> {canonical: cost}
+    ordinary = set(COMMON)
+    ordinary_by_len = defaultdict(set)
+    for o in ordinary:
+        ordinary_by_len[len(o)].add(o)
     for w in sorted(seeds):
         for v, c in variants_of(w):
-            if v in prot:
+            if v in prot or (v != w and too_close_to_ordinary(v, w, ordinary_by_len)):
                 continue
             if v in seeds and v != w:
                 continue                             # a variant must not overwrite another real word
@@ -249,6 +288,38 @@ def main():
                     g = "".join(toks)
                     if g not in prot and g not in seeds:
                         forms[g]["+".join(toks)] = 0.4
+    # ---- Phase 2: Mercury-generated spellings and synonyms (if present)
+    mv = ROOT / "gen/mercury_variants.json"
+    added = 0
+    if mv.exists():
+        for v, ws in json.load(open(mv)).items():
+            if v in prot or not v.isalpha() or len(v) < 3:
+                continue
+            for w, n in ws.items():
+                if w not in seeds or (v in seeds and v != w) or too_close_to_ordinary(v, w, ordinary_by_len):
+                    continue
+                c = round(max(0.3, 1.2 - 0.15 * (n - 1)), 2)   # proposed more often -> more likely
+                if w not in forms[v] or c < forms[v][w]:
+                    forms[v][w] = c
+                    added += 1
+    ms = ROOT / "gen/mercury_synonyms.json"
+    syn = 0
+    if ms.exists():
+        canon_of = {}
+        for value, phrases in LX.CATEGORY_PHRASES.items():
+            if isinstance(value, str):
+                canon_of[value] = next((p for p in phrases if " " not in p), None)
+        for catname, terms in json.load(open(ms)).items():
+            cw = canon_of.get(catname)
+            if not cw:
+                continue
+            for t in terms:
+                g = t.replace(" ", "").replace("-", "")
+                if not g.isalpha() or len(g) < 3 or g in prot or g in seeds:
+                    continue
+                forms[g][cw] = min(forms[g].get(cw, 9), 0.5)
+                syn += 1
+    print(f"mercury: +{added} spelling entries, +{syn} synonym entries")
     out = {"version": 1, "forms": {f: sorted(d.items(), key=lambda t: t[1]) for f, d in forms.items()}}
     (ROOT / "anticipate/codes.json").write_text(json.dumps(
         {"codes": codes, "words": {w: sorted(s) for w, s in sorted(seeds.items())}}, indent=0))
