@@ -207,7 +207,8 @@ def parse(words, lex, size_values_for=None):
                 P.cues.append(i + len(cue))
                 P.last_content = max(P.last_content, i + len(cue))
                 break
-        if t in ("and", "also", "aur", "plus") or (t == "oh" and i + 1 < n and toks[i + 1] == "and"):
+        if t in ("and", "also", "aur", "plus", "additionally", "btw") or (t == "oh" and i + 1 < n and toks[i + 1] == "and") \
+                or (t == "by" and i + 2 < n and toks[i + 1] == "the" and toks[i + 2] == "way"):
             P.connectors.append(i + 1)
         if P.cues and P.cues[-1] > i:
             P.tail_at = None
