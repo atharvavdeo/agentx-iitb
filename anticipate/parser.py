@@ -18,7 +18,10 @@ from langpacks import PACKS, REGIONAL_MARKERS
 
 SLOTS = ("category", "colour", "size", "brand")
 NEGATORS = {"not", "except", "without", "avoid", "but"}
-UNIT_WORDS = {"inch", "inches", "cm", "mm", "gb", "tb", "mb", "mah", "kg", "kgs", "grams", "gram", "litre",
+UNIT_WORDS = {"inch", "inches", "inchs", "inche", "inchh", "inc", "cms", "centimetre", "centimetres",
+              "centimeter", "centimeters", "gig", "gigs", "gbs", "gigabyte", "gigabytes", "megabyte", "kgs", "kilo",
+              "kilos", "kilogram", "kilograms", "gm", "gms", "ltr", "ltrs", "lts", "litr", "mah", "mha", "volt",
+              "volts", "v", "w", "lumens", "dpi", "rpm", "inch.", "cm", "mm", "gb", "tb", "mb", "mah", "kg", "kgs", "grams", "gram", "litre",
               "litres", "liter", "ml", "watt", "watts", "hz", "megapixel", "mp", "pack", "pcs", "pieces", "years",
               "year", "months", "month", "days", "day", "hours", "hrs", "percent", "feet", "ft", "metre",
               "meter", "meters"}
@@ -35,7 +38,25 @@ two three not no yes please thanks thank hi hey hello ok okay so very too also j
 under over below above within up upto around about size colour color brand price budget rupees rs max
 something thing things item items stuff good nice new best cheap cheaper there here then now shade shades
 tone tones fit style look wear stock keep nothing flashy office party gym gift wedding brother sister dad mom
-week today tomorrow pair piece shoes shoe colour colours other same plain simple light dark bright""".split())
+week today tomorrow pair piece shoes shoe colour colours other same plain simple light dark bright
+shows showing showed wants wanted needs needed looks looked find finds searching search sell sells selling
+available stock order ordered deliver delivery ship shipping fast quick soon urgent urgently asap gift gifts
+wear wearing wore buy buying bought kind kinds type types sort model models version brand brands make makes
+made show us please kindly pls plz thx ty yeah yes yep nope okay alright right left also too either neither
+much many more less few lot lots bit little big small large medium extra double single first second last next
+time times day days week weeks month months year years everyday daily casual formal party office college school
+work home travel trip running jogging walking gym sports sport training trek hiking beach summer winter rain
+mine yours ours their theirs his hers him her them these those such than then that this what which while with
+within without into onto upon over under about above below between from have having has had would could should
+might must shall will just only even still yet already again ever never always often maybe perhaps really very
+quite rather pretty enough cost costs costing price prices priced rupee rupees money cash budget value deal
+cheap cheaper cheapest expensive costly premium quality good better best nice great cool awesome love like
+something anything nothing everything someone anyone thanks thank hello hey hi dear sir madam bhai bro dude
+wife husband son daughter mom mother father dad papa mummy kid kids boy boys girl girls friend friends cousin
+uncle aunty aunt baby family brother sister grandma grandpa nephew niece colleague boss
+jaldi paas wale wala wali yaar bola bolo bhaiya bhai didi dost abhi kal aaj bas sirf thoda zara accha acha
+theek thik hona hoga chalega milega milegi dena dedo lena chahiye chahie chaiye kitna kitne kaun kaunsa
+""".split())
 
 
 def phon(w):
@@ -66,11 +87,11 @@ def norm_word(w):
     w = w.lower().replace("’", "'")
     if has_indic(w):
         w = romanise(w)                        # "काला" -> "kala", "ಕಪ್ಪು" -> "kappu"
-    core = w.strip(" \t\"'`()[]{}!?.,;:")
+    core = w.strip(" \t\"'`()[]{}!?.,;:~")
     core = core.replace("'", "")
     # hedged forms: "khaki-ish", "kicks-style", "navy-coloured", "sporty-type" -> the base word
     for suf in ("-ish", "-style", "-type", "-coloured", "-colored", "-color", "-colour", "-wala", "-wali"):
-        if core.endswith(suf) and len(core) > len(suf) + 2:
+        if core.endswith(suf) and len(core) >= len(suf) + 2:
             return core[: -len(suf)]
     if core.endswith("ish") and core[:-3] in _HEDGE_BASES:
         return core[:-3]                       # "greyish", "pinkish", "bluish"
@@ -80,6 +101,30 @@ def norm_word(w):
 def trailing_punct(w):
     m = re.search(r"[.,!?;:]+$", w)
     return m.group(0) if m else ""
+
+
+def _deletes(w, maxd):
+    out, frontier = {w}, {w}
+    for _ in range(maxd):
+        frontier = {f[:i] + f[i + 1:] for f in frontier for i in range(len(f))}
+        out |= frontier
+    return out
+
+
+def _dl(a, b):
+    """Damerau-Levenshtein distance (adjacent swaps count as one edit)."""
+    d = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) + 1):
+        d[i][0] = i
+    for j in range(len(b) + 1):
+        d[0][j] = j
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            cost = a[i - 1] != b[j - 1]
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[-1][-1]
 
 
 def _phrase_table(table):
@@ -140,13 +185,91 @@ class Lexicon:
         self.pack_words -= STOP | BASE_WORDS
         self.canon_index = {k: next(iter(v)) for k, v in index.items() if len(v) == 1 or
                             len({self._slot_of(x) for x in v}) == 1}
+        self.known_words |= set(REGIONAL_MARKERS)
+        self._build_corrector()
+
+    # ------------------------------------------------------------------ typo correction
+    def _build_corrector(self):
+        """SymSpell-style index: every word reachable by deleting up to 2 letters -> vocabulary words."""
+        vocab = {p[0] for _, table in self.tables for p, _ in table if len(p) == 1}
+        vocab |= set(UNITS) | set(SCALES) | set(UNIT_WORDS) | {w for c in CORRECTION_CUES for w in c if len(c) == 1}
+        vocab |= {w for t in TAIL_TRIGGERS for w in t} | PRICE_CUES_BEFORE | SIZE_CUES_BEFORE | SIZE_CUES_AFTER
+        vocab |= {"size", "under", "below", "within", "budget", "thousand", "hundred"}
+        self.vocab = {w for w in vocab if w.isalpha() and len(w) >= 3}
+        self.dels = {}
+        for w in self.vocab:
+            for d in _deletes(w, 2 if len(w) >= 7 else 1):
+                self.dels.setdefault(d, set()).add(w)
+        self._fix_cache = {}
+
+    def fix(self, t):
+        """Closest vocabulary word for a misspelt token, or None (also None when ambiguous)."""
+        if t in self._fix_cache:
+            return self._fix_cache[t]
+        best = None
+        if len(t) >= 4 and t.isalpha() and t not in self.known_words and t not in STOP:
+            maxd = 2 if len(t) >= 8 else 1
+            cands = set()
+            for d in _deletes(t, maxd):
+                cands |= self.dels.get(d, set())
+            scored = sorted((_dl(t, c), c) for c in cands if abs(len(c) - len(t)) <= maxd)
+            # people rarely miss the first letter: "jaldi" is not "haldi", "wale" is not "kale"
+            scored = [(d, c) for d, c in scored if d <= maxd and len(c) >= 4
+                      and (c[0] == t[0] or (len(t) > 1 and c[:2] == t[1::-1]))]
+            if len(t) <= 4:                    # very short words: only a missing letter or a swap
+                scored = [(d, c) for d, c in scored if len(c) > len(t) or sorted(c) == sorted(t)]
+            if scored:
+                top = [c for d, c in scored if d == scored[0][0]]
+                meanings = {self._slot_of(c) for c in top}
+                if len(meanings) == 1:
+                    best = top[0]
+        self._fix_cache[t] = best
+        return best
+
+    def split(self, t):
+        """'loomsynavy' -> ['loomsy', 'navy'], 'showme' -> ['show', 'me']; None if no clean split."""
+        if len(t) < 6 or not t.isalpha() or t in self.known_words:
+            return None
+        ok = lambda s: s in self.known_words or s in STOP
+        best = None
+        for k in range(2, len(t) - 1):
+            a, b = t[:k], t[k:]
+            fa = a if ok(a) else self.fix(a)
+            fb = b if ok(b) else self.fix(b)
+            if fa and fb and (len(a) >= 3 or a in STOP) and (len(b) >= 3 or b in STOP):
+                cost = (a != fa) + (b != fb)
+                if best is None or cost < best[0]:
+                    best = (cost, [fa, fb])
+        return best[1] if best else None
+
+    def tokens_for(self, w, code_mixed):
+        """One raw word -> one or more clean tokens."""
+        t = norm_word(w)
+        m = re.fullmatch(r"(₹?\d+(?:[.,]\d+)?)(inch|inches|in|cm|mm|gb|tb|mb|mah|kg|kgs|g|gm|l|ltr|ml|w|hz|\"|'')", t)
+        if m:                                  # glued spec: "6inch", "128gb", '6"'
+            unit = "inch" if m.group(2) in ('"', "''", "in") else m.group(2)
+            return [m.group(1), unit]
+        m = re.fullmatch(r"(uk|size|waist)(\d{1,2})", t)
+        if m:                                  # "uk7", "size9"
+            return [m.group(1), m.group(2)]
+        if code_mixed:
+            t = self.canon(t)
+        if t in self.known_words or not t.isalpha() or len(t) < 4 or t in STOP:
+            return [t]
+        f = self.fix(t)
+        if f:
+            return [f]
+        s = self.split(t)
+        return s if s else [t]
 
     def _slot_of(self, w):
         for slot, table in self.tables:
             for p, v in table:
                 if p == (w,):
                     return (slot, v)
-        return ("num", UNITS.get(w, SCALES.get(w)))
+        if w in UNITS or w in SCALES:
+            return ("num", UNITS.get(w, SCALES.get(w)))
+        return ("word", w)
 
     def canon(self, t):
         """Map an unknown spelling to a known word that sounds the same, else return it unchanged."""
@@ -267,15 +390,21 @@ def _read_number(toks, i, puncts=None):
 
 def parse(words, lex, size_values_for=None):
     """Parse a prefix (list of raw words)."""
-    toks = [norm_word(w) for w in words]
-    code_mixed = any(has_indic(w) for w in words) or any(t in REGIONAL_MARKERS or t in lex.pack_words for t in toks)
-    if code_mixed:                             # sound-alike matching only for code-mixed requests
-        toks = [lex.canon(t) for t in toks]
-    puncts = [trailing_punct(w) for w in words]
+    first = [norm_word(w) for w in words]
+    code_mixed = any(has_indic(w) for w in words) or any(t in REGIONAL_MARKERS or t in lex.pack_words for t in first)
+    toks, widx, raw, puncts = [], [], [], []
+    for j, w in enumerate(words, 1):
+        parts = lex.tokens_for(w, code_mixed)
+        for k, part in enumerate(parts):
+            toks.append(part)
+            widx.append(j)
+            raw.append(w)
+            puncts.append(trailing_punct(w) if k == len(parts) - 1 else "")
+    words = raw                                # aligned with toks from here on
     n = len(toks)
-    P = Parse(n=n)
+    P = Parse(n=len(first))
     P.code_mixed = code_mixed
-    P.periods = [k + 1 for k, p in enumerate(puncts) if "." in p and k + 1 < n + 1]
+    P.periods = sorted({widx[k] for k, pu in enumerate(puncts) if "." in pu})
     i = 0
     last_number_end = None
     while i < n:
@@ -401,6 +530,14 @@ def parse(words, lex, size_values_for=None):
         last_set = max(P.set_at.values()) if P.set_at else 0
         if P.cues and P.cues[-1] > last_set:
             P.pending |= set(SLOTS)        # "no wait ..." opened and nothing has replaced it yet
+    # token positions -> word positions (a glued word like "loomsynavy" became two tokens)
+    w_of = lambda e: widx[e - 1] if e else 0
+    P.set_at = {k: w_of(v) for k, v in P.set_at.items()}
+    P.cues = [w_of(c) for c in P.cues]
+    P.connectors = [w_of(c) for c in P.connectors]
+    P.tail_at = w_of(P.tail_at) if P.tail_at else None
+    P.last_content = w_of(P.last_content)
+    P.price_at = w_of(P.price_at) if P.price_at else None
     return P
 
 

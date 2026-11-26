@@ -138,7 +138,8 @@ WEAK_NUMBERS = {"ek", "do", "one", "tin", "che", "chah", "saath", "sola", "teen"
 
 PRICE_CUES_BEFORE = {"under", "below", "within", "max", "maximum", "budget", "upto", "up", "less", "than",
                      "more", "most", "cheaper", "lower", "around", "about", "rs", "inr", "rupees", "price",
-                     "spend", "afford", "of", "for", "to", "at", "exceeding", "over", "above"}
+                     "spend", "afford", "of", "for", "to", "at", "exceeding", "over", "above", "approx",
+                     "approximately", "roughly", "nearly", "almost", "abt", "arnd", "upto", "till", "maximum", "budget"}
 PRICE_CUES_AFTER = {"tak", "se", "kam", "rupees", "rs", "andar", "budget", "max", "only", "limit", "bucks", "inr",
                     "rupaye", "rupay", "or", "and", "ka"}
 SIZE_CUES_BEFORE = {"size", "uk", "waist", "us", "sz", "kamar"}
