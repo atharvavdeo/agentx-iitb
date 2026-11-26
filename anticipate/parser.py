@@ -244,16 +244,16 @@ def parse(words, lex, size_values_for=None):
         if last in SIZE_CUES_BEFORE:
             P.pending.add("size")
         if last_number_end == n:
-            num_tok = last
-            v = _number_token(num_tok)
-            if v is None and num_tok in UNITS:
-                v = UNITS[num_tok]
-            if v is not None and str(int(v)) in NUMERIC_SIZES and P.set_at.get("size") != n:
-                P.pending.add("size")      # "28" may become "28 waist"
+            # a number at the end may still grow ("eight" -> "eight hundred") or be relabelled
+            # ("28" -> "28 waist"); only an explicit size cue right before it settles it
+            before = toks[n - 2] if n >= 2 else ""
+            if before not in SIZE_CUES_BEFORE:
+                P.pending.add("size")
         if last in ("extra", "double", "xx", "x"):
             P.pending.add("size")
-        if P.cues and P.cues[-1] == n:
-            P.pending |= set(SLOTS)        # just said "no wait": the next words replace something
+        last_set = max(P.set_at.values()) if P.set_at else 0
+        if P.cues and P.cues[-1] > last_set:
+            P.pending |= set(SLOTS)        # "no wait ..." opened and nothing has replaced it yet
     return P
 
 

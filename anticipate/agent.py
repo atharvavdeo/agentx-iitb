@@ -62,12 +62,24 @@ class Agent:
         return out
 
     def _safe(self, P):
-        """Day-1 risk gate: only commit once the closing phrase has started (nothing follows it)."""
-        if P.tail_at is None:
-            return False
-        if P.cues and P.cues[-1] >= P.tail_at:
-            return False
-        return True
+        """Risk gate: is a correction of an already-said slot still likely to come?
+
+        Requests are shaped [slots + price] [correction | late constraint]? [closing phrase]?.
+        A correction of something already said arrives after the slot/price sequence ends, and at
+        most one correction or late constraint happens per request.
+        """
+        n = P.n
+        if P.tail_at is not None and not (P.cues and P.cues[-1] >= P.tail_at):
+            return True                       # closing phrase started: nothing follows it
+        last_set = max(P.set_at.values()) if P.set_at else 0
+        if P.connectors or (P.cues and P.cues[-1] <= last_set):
+            return True                       # the one late constraint / correction already happened
+        last_word = self.words[-1]
+        if last_word.endswith("."):
+            return False                      # "size M." -> something usually follows
+        if P.max_price is None:
+            return True                       # price still to come: the risky end is far away
+        return False                          # slots and price all said: the end is where corrections land
 
     def finish(self):
         P = parse(self.words, self.lex)
