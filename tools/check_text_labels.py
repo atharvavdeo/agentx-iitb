@@ -42,9 +42,12 @@ def main(src, dst):
     with open(dst, "w", encoding="utf-8") as out:
         for line in open(src, encoding="utf-8"):
             r = json.loads(line)
-            want = r["filters"]["brand"].lower()
+            want = (r["filters"].get("brand") or "").lower()
             found = brands_in(r["text"])
-            ok = want in found and (len(found) == 1 or "correction" in r.get("tags", []))
+            if want:
+                ok = want in found and (len(found) == 1 or "correction" in r.get("tags", []))
+            else:                              # no brand asked for: just make sure none sneaked in
+                ok = not found or "correction" in r.get("tags", [])
             if ok:
                 out.write(line)
                 keep += 1
