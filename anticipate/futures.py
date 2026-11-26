@@ -44,7 +44,10 @@ def key(state, depth):
 
 class FutureModel:
     def __init__(self, path=HERE / "futures.json", margin=0.0, min_support=8):
-        data = json.loads(Path(path).read_text())
+        try:
+            data = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = {"library": {}}            # no table: gain() returns -1 unless the rule gate says safe
         self.lib = data["library"]          # key -> list of [words_after, overturned]
         self.margin = margin
         self.min_support = min_support

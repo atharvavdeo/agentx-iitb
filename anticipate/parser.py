@@ -101,6 +101,23 @@ def norm_word(w):
     return core
 
 
+_NORM, _INDIC = {}, {}
+
+
+def _norm_cached(w):
+    r = _NORM.get(w)
+    if r is None:
+        r = _NORM[w] = norm_word(w)
+    return r
+
+
+def _indic_cached(w):
+    r = _INDIC.get(w)
+    if r is None:
+        r = _INDIC[w] = has_indic(w)
+    return r
+
+
 def trailing_punct(w):
     m = re.search(r"[.,!?;:]+$", w)
     return m.group(0) if m else ""
@@ -163,6 +180,12 @@ class Lexicon:
                                                        "office", "brother", "sister", "flashy", "rupees"}
         self._fuzzy_cache = {}
         self.cues = CORRECTION_CUES
+        self.cue_index, self.late_index, self.tail_index = {}, {}, {}
+        for src, dst in ((CORRECTION_CUES, self.cue_index), (LATE_CUES, self.late_index),
+                         (TAIL_TRIGGERS, self.tail_index)):
+            for c in src:                      # keeps the longest-first order of the source lists
+                dst.setdefault(c[0], []).append(tuple(c))
+        self._tok_cache = {}
         # every proper prefix of a multi-word phrase -> slot
         self.prefixes = {}
         for slot, table in self.tables:
@@ -192,14 +215,20 @@ class Lexicon:
                             len({self._slot_of(x) for x in v}) == 1}
         self.known_words |= set(REGIONAL_MARKERS)
         self._build_corrector()
+        for _, table in self.tables:           # build the first-word phrase indexes now, not on word one
+            _match_at(["warmup"], 0, table)
         self.variants = {}
         self.blocked = set()
         vpath = Path(__file__).with_name("variants.json")
+        self.word_codes = {}
         if vpath.exists() and os.environ.get("AGENT_VARIANTS", "1") != "0":
-            vdata = json.loads(vpath.read_text())
-            self.variants = vdata["forms"]
-            self.blocked = set(vdata.get("blocked", []))
-            self.word_codes = json.loads(Path(__file__).with_name("codes.json").read_text())["words"]
+            try:
+                vdata = json.loads(vpath.read_text(encoding="utf-8"))
+                self.variants = vdata["forms"]
+                self.blocked = set(vdata.get("blocked", []))
+                self.word_codes = json.loads(Path(__file__).with_name("codes.json").read_text(encoding="utf-8"))["words"]
+            except (OSError, ValueError, KeyError):
+                self.variants, self.blocked, self.word_codes = {}, set(), {}   # index unusable: rules only
 
     # ------------------------------------------------------------------ typo correction
     def _build_corrector(self):
@@ -217,6 +246,8 @@ class Lexicon:
 
     def fix(self, t):
         """Closest vocabulary word for a misspelt token, or None (also None when ambiguous)."""
+        if len(t) > 30:
+            return None
         if t in self._fix_cache:
             return self._fix_cache[t]
         best = None
@@ -242,7 +273,7 @@ class Lexicon:
 
     def split(self, t):
         """'loomsynavy' -> ['loomsy', 'navy'], 'showme' -> ['show', 'me']; None if no clean split."""
-        if len(t) < 6 or not t.isalpha() or t in self.known_words or t in getattr(self, "blocked", ()):
+        if len(t) < 6 or len(t) > 30 or not t.isalpha() or t in self.known_words or t in getattr(self, "blocked", ()):
             return None
         ok = lambda s: s in self.known_words or s in STOP
         best = None
@@ -257,8 +288,19 @@ class Lexicon:
         return best[1] if best else None
 
     def tokens_for(self, w, code_mixed):
-        """One raw word -> one or more clean tokens."""
+        """One raw word -> one or more clean tokens (memoised)."""
+        key = (w, code_mixed)
+        hit = self._tok_cache.get(key)
+        if hit is None:
+            hit = self._tokens_for(w, code_mixed)
+            if len(self._tok_cache) < 200000:
+                self._tok_cache[key] = hit
+        return hit
+
+    def _tokens_for(self, w, code_mixed):
         t = norm_word(w)
+        if len(t) > 30:
+            return [t]                         # no real word is this long: skip the costly corrections
         m = re.fullmatch(r"(₹?\d+(?:[.,]\d+)?)(inch|inches|in|cm|mm|gb|tb|mb|mah|kg|kgs|g|gm|l|ltr|ml|w|hz|\"|'')", t)
         if m:                                  # glued spec: "6inch", "128gb", '6"'
             unit = "inch" if m.group(2) in ('"', "''", "in") else m.group(2)
@@ -332,10 +374,19 @@ class Parse:
     code_mixed: bool = False
 
 
+_FIRST = {}                                    # id(table) -> {first token: [(phrase, value), ...] longest first}
+
+
 def _match_at(toks, i, table):
-    for phrase, value in table:
+    idx = _FIRST.get(id(table))
+    if idx is None:
+        idx = {}
+        for phrase, value in table:
+            idx.setdefault(phrase[0], []).append((phrase, value))
+        _FIRST[id(table)] = idx
+    for phrase, value in idx.get(toks[i], ()):
         L = len(phrase)
-        if tuple(toks[i:i + L]) == phrase:
+        if L == 1 or tuple(toks[i:i + L]) == phrase:
             return L, value
     return 0, None
 
@@ -421,8 +472,8 @@ def _read_number(toks, i, puncts=None):
 
 def parse(words, lex, size_values_for=None):
     """Parse a prefix (list of raw words)."""
-    first = [norm_word(w) for w in words]
-    code_mixed = any(has_indic(w) for w in words) or any(t in REGIONAL_MARKERS or t in lex.pack_words for t in first)
+    first = [_norm_cached(w) for w in words]
+    code_mixed = any(_indic_cached(w) for w in words) or any(t in REGIONAL_MARKERS or t in lex.pack_words for t in first)
     toks, widx, raw, puncts = [], [], [], []
     for j, w in enumerate(words, 1):
         parts = lex.tokens_for(w, code_mixed)
@@ -444,7 +495,7 @@ def parse(words, lex, size_values_for=None):
             i += 1
             continue
         # correction cues
-        for cue in lex.cues:
+        for cue in lex.cue_index.get(t, ()):
             if tuple(toks[i:i + len(cue)]) == cue:
                 if cue == ("not",) and i + 1 < n and toks[i + 1] in ("more", "above", "over", "exceeding"):
                     break
@@ -454,7 +505,7 @@ def parse(words, lex, size_values_for=None):
                 P.last_content = max(P.last_content, i + len(cue))
                 break
         if len(P.set_at) >= 2:
-            for cue in LATE_CUES:
+            for cue in lex.late_index.get(t, ()):
                 if tuple(toks[i:i + len(cue)]) == cue:
                     P.connectors.append(i + len(cue))
                     break
@@ -462,7 +513,7 @@ def parse(words, lex, size_values_for=None):
             P.tail_at = None
         # closing phrases (only once something has been asked for); tail_at = word that confirms it
         if P.tail_at is None and P.set_at:
-            for tail in lex.tails:
+            for tail in lex.tail_index.get(t, ()):
                 if tuple(toks[i:i + len(tail)]) == tail:
                     P.tail_at = i + len(tail)
                     break

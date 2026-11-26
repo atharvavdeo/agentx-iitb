@@ -40,8 +40,32 @@ class Facets:
                 return False
         return True
 
+    def _index(self):
+        if not hasattr(self, "_by"):
+            self._by = {}
+            for n, it in enumerate(self.items):
+                for k in range(4):
+                    self._by.setdefault((k, it[k].lower()), set()).add(n)
+            self._all = set(range(len(self.items)))
+            self._cache = {}
+        return self._by
+
     def candidates(self, slots):
-        return [it for it in self.items if self._ok(it, slots)]
+        by = self._index()
+        sel = None
+        for k, slot in enumerate(SLOTS):
+            v = slots.get(slot)
+            if v is None:
+                continue
+            vals = v if isinstance(v, tuple) else (v,)
+            s = set()
+            for x in vals:
+                s |= by.get((k, str(x).lower()), set())
+            sel = s if sel is None else sel & s
+            if not sel:
+                return []
+        idx = self._all if sel is None else sel
+        return [self.items[n] for n in sorted(idx)]
 
     def unsaid(self, slots, cands):
         """Slots not yet mentioned that could still matter (size is moot for sizeless items)."""
@@ -54,7 +78,17 @@ class Facets:
         return out
 
     def possible(self, slots):
-        """Candidates that could still turn out to be the target."""
+        """Candidates that could still turn out to be the target (memoised per slot state)."""
+        self._index()
+        key = tuple((s, slots.get(s)) for s in SLOTS)
+        hit = self._cache.get(key)
+        if hit is None:
+            hit = self._possible(slots)
+            if len(self._cache) < 50000:
+                self._cache[key] = hit
+        return hit
+
+    def _possible(self, slots):
         cands = self.candidates(slots)
         if not cands:
             return cands, []

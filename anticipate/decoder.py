@@ -48,7 +48,7 @@ class Decoder:
     def __init__(self, facets, lex):
         self.facets = facets
         self.lex = lex
-        words = json.loads((HERE / "codes.json").read_text())["words"]
+        words = json.loads((HERE / "codes.json").read_text(encoding="utf-8"))["words"]
         # surface word -> list of (slot, value)
         self.surface = {}
         for w, codes in words.items():
