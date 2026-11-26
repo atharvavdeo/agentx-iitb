@@ -7,196 +7,240 @@
 <style>
   :root {
     --bg: #f7f7f5; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df;
-    --accent: #2f5bea; --ok: #1f8a4c; --warn: #b7791f; --bad: #c53030; --chip: #eef1fd;
+    --accent: #2f5bea; --ok: #1f8a4c; --warn: #b7791f; --bad: #c53030; --chip: #eef1fd; --okbg: #e8f6ee;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #151514; --card: #1e1e1c; --ink: #ecece8; --muted: #9a9a93; --line: #2e2e2b;
-            --accent: #7c9cff; --ok: #4cc58a; --warn: #e0b057; --bad: #f07a7a; --chip: #23283a; }
+            --accent: #7c9cff; --ok: #4cc58a; --warn: #e0b057; --bad: #f07a7a; --chip: #23283a; --okbg: #17301f; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 1040px; margin: 0 auto; padding: 28px 16px 60px; }
   h1 { font-size: 22px; margin: 0 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 20px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  textarea { width: 100%; min-height: 64px; resize: vertical; padding: 12px; font: inherit; font-size: 17px;
-             border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
-  textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
-  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .inputwrap { position: relative; }
+  #q { width: 100%; padding: 14px 16px; font: inherit; font-size: 19px; border: 1px solid var(--line);
+       border-radius: 12px; background: var(--bg); color: var(--ink); }
+  #q:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  #ghost { position: absolute; left: 17px; top: 15px; font-size: 19px; color: var(--muted); pointer-events: none;
+           white-space: pre; overflow: hidden; max-width: calc(100% - 30px); }
+  #ghost .typed { visibility: hidden; }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; min-height: 18px; }
+  kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+  button { font: inherit; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line);
            background: var(--card); color: var(--ink); cursor: pointer; }
-  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .ex { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--chip); border: none; }
-  label.slider { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 14px; }
-  .words { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; min-height: 30px; }
-  .w { padding: 3px 9px; border-radius: 6px; background: var(--chip); font-size: 15px; border: 1px solid transparent; }
-  .w.now { border-color: var(--accent); }
-  .w.commit { background: var(--ok); color: #fff; }
-  .w.after { opacity: .45; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-  .stat { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
-  .stat b { display: block; font-size: 20px; }
-  .stat span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-  .product { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .product .t { font-weight: 600; font-size: 16px; }
-  .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); }
-  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
-  .tablewrap { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 760px; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
-  tr.commitrow td { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  .chip { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--chip); border: none; }
+  .chip small { color: var(--muted); margin-left: 4px; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-right: 4px; }
+  label.slider { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; margin-left: auto; }
+  #status { font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+  .s-narrow .dot { background: var(--accent); } .s-hold .dot { background: var(--warn); } .s-found .dot { background: var(--ok); }
+  .s-found { color: var(--ok); }
+  .slots { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .slot { font-size: 13.5px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); }
+  .slot b { font-weight: 600; } .slot.empty { color: var(--muted); border-style: dashed; }
+  .slot.pending { border-color: var(--warn); color: var(--warn); }
+  .found { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center;
+           background: var(--okbg); border: 1px solid var(--ok); border-radius: 12px; padding: 14px 16px; margin-top: 12px; }
+  .found .t { font-weight: 600; font-size: 17px; }
+  .price { font-size: 22px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .p { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
+  .p .t { font-weight: 600; font-size: 14px; }
+  .p .m { color: var(--muted); font-size: 12.5px; }
+  .p .pr { font-weight: 600; margin-top: 4px; }
+  .p.hit { border-color: var(--ok); outline: 1px solid var(--ok); }
   .muted { color: var(--muted); }
-  .funnel { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; }
-  .funnel i { display: block; height: 100%; background: var(--accent); }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); }
+  details summary { cursor: pointer; color: var(--muted); }
+  .tablewrap { overflow-x: auto; margin-top: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 720px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; font-size: 11.5px; text-transform: uppercase; }
+  tr.commitrow td { background: var(--okbg); }
+  .ok { color: var(--ok); } .warn { color: var(--warn); }
 </style>
 </head>
 <body>
 <main>
   <h1>Anticipatory Shopper</h1>
-  <p class="sub">Type a shopping request. The agent reads it one word at a time and shows the product as soon as it is sure.</p>
+  <p class="sub">Start typing what you want. The agent reads every word as you type, narrows the catalogue, suggests what to type next, and shows the product the moment it is sure, often before you finish.</p>
 
   <div class="card">
-    <textarea id="q" placeholder="e.g. black Pacevo running shoes size nine under four thousand please"></textarea>
-    <div class="row" style="margin-top:10px">
-      <button class="primary" id="play">▶ Play word by word</button>
-      <label class="slider">Risk dial
-        <input type="range" id="margin" min="-0.05" max="0.2" step="0.01" value="0.05">
-        <b id="mval">0.05</b>
-      </label>
-      <span class="muted" style="font-size:13px">higher = safer, commits later</span>
+    <div class="inputwrap">
+      <input id="q" autocomplete="off" spellcheck="false" placeholder="black Pacevo running shoes size nine under four thousand…">
+      <div id="ghost"></div>
     </div>
-    <div class="row" style="margin-top:12px" id="examples"></div>
+    <div class="hint" id="hint">Try English, Hinglish, Devanagari, Tamil… Corrections like "black, no wait, white" work too.</div>
+    <div class="row" style="margin-top:8px" id="examples"><span class="label">examples</span></div>
   </div>
 
   <div class="card">
-    <div class="words" id="words"><span class="muted">Words appear here as they arrive.</span></div>
-    <div class="stats" id="stats"></div>
+    <div class="row">
+      <div id="status" class="s-idle"><span class="dot"></span><span id="stext">Waiting for you to type</span></div>
+      <label class="slider">risk dial <input type="range" id="margin" min="-0.05" max="0.2" step="0.01" value="0.05"><b id="mval">0.05</b></label>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div id="found"></div>
+    <div class="row" style="margin-top:12px" id="sugg"></div>
   </div>
 
-  <div class="card" id="result" style="display:none"></div>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px"><span class="label">matching now</span><b id="mcount">1,074</b><span class="muted">products</span></div>
+    <div class="grid" id="grid"></div>
+  </div>
 
   <div class="card">
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>#</th><th>word</th><th>category</th><th>colour</th><th>size</th><th>brand</th><th>max ₹</th>
-          <th>fit</th><th>could be</th><th>gain</th><th>decision</th></tr></thead>
-        <tbody id="rows"><tr><td colspan="11" class="muted">Per-word reasoning shows here.</td></tr></tbody>
-      </table>
-    </div>
+    <details id="det">
+      <summary>How it decided, word by word</summary>
+      <div class="tablewrap"><table>
+        <thead><tr><th>#</th><th>word</th><th>category</th><th>colour</th><th>size</th><th>brand</th><th>max ₹</th><th>fit</th><th>could be</th><th>decision</th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+    </details>
   </div>
 </main>
 <script>
 const EXAMPLES = [
   ["English", "hi, I want Loomsy navy blue casual sneakers within forty five hundred, size 7 if you have it"],
   ["Correction", "can you find me Urbanyx slides in black size 8 UK, sorry, size 7 UK budget 700"],
-  ["Late add-on", "show me Sonquil headphones under 7,500, also, in blue for my brother"],
   ["Hinglish", "mujhe gulabi Mehrin dress XS saadhe teen hazaar tak chahiye"],
   ["Devanagari", "मुझे Kesar Loom का सफ़ेद कुर्ता M साइज़ में चाहिए 700 तक"],
-  ["Marathi", "mala kala Pacevo running shoes pahije size nau, chaar hajar paryant"],
   ["Tamil", "Kudova karuppu sneakers, illa illa vellai, size pathu, aaru aayiram kulla"],
+  ["Marathi", "mala kala Pacevo running shoes pahije size nau, chaar hajar paryant"],
   ["Bengali", "আমার কালো Pacevo sneakers চাই size 11"],
-  ["Typo", "black Pacivo sneaker size 9 under 3k"],
 ];
 const $ = id => document.getElementById(id);
-let timer = null, last = null;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let state = null, reqId = 0, debounce = null, typing = null;
 
 for (const [name, text] of EXAMPLES) {
   const b = document.createElement("button");
-  b.className = "ex"; b.textContent = name;
-  b.onclick = () => { $("q").value = text; play(); };
+  b.className = "chip"; b.textContent = name;
+  b.onclick = () => typeOut(text);
   $("examples").appendChild(b);
 }
-$("margin").oninput = e => { $("mval").textContent = (+e.target.value).toFixed(2); };
-$("margin").onchange = () => { if ($("q").value.trim()) play(); };
-$("play").onclick = play;
-$("q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); play(); } });
+$("margin").oninput = e => { $("mval").textContent = (+e.target.value).toFixed(2); refresh(); };
+$("q").addEventListener("input", () => { clearTimeout(typing); schedule(); });
+$("q").addEventListener("keydown", e => {
+  if (e.key === "Tab" && state && state.completions && state.completions.length) {
+    e.preventDefault(); acceptCompletion(state.completions[0]);
+  }
+});
 
-async function fetchRun() {
-  const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: $("q").value, margin: +$("margin").value }) });
-  return r.json();
+function schedule() { clearTimeout(debounce); debounce = setTimeout(refresh, 60); }
+
+async function refresh() {
+  const id = ++reqId;
+  const text = $("q").value;
+  const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, margin: +$("margin").value }) });
+  const res = await r.json();
+  if (id !== reqId) return;           // a newer keystroke already went out
+  state = res; render(res, text);
 }
 
-async function play() {
-  clearInterval(timer);
-  const text = $("q").value.trim();
-  if (!text) return;
-  last = await fetchRun();
-  let k = 0;
-  render(last, 0);
-  timer = setInterval(() => {
-    k++;
-    render(last, k);
-    if (k >= last.steps.length) clearInterval(timer);
-  }, 380);
+// type an example out letter by letter, like a shopper would
+function typeOut(text) {
+  clearTimeout(typing);
+  const q = $("q"); q.value = ""; q.focus();
+  let i = 0;
+  const step = () => {
+    q.value = text.slice(0, ++i); schedule();
+    if (i < text.length) typing = setTimeout(step, text[i - 1] === " " ? 140 : 45);
+    else setTimeout(() => { q.value = text + " "; schedule(); }, 200);
+  };
+  step();
 }
 
-function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function acceptCompletion(word) {
+  const q = $("q");
+  const parts = q.value.split(" "); parts[parts.length - 1] = word;
+  q.value = parts.join(" ") + " "; q.focus(); schedule();
+}
+function appendWord(text) {
+  const q = $("q"); q.value = q.value.replace(/\s*$/, " ") + text + " "; q.focus(); schedule();
+}
 
-function render(res, k) {
-  const steps = res.steps.slice(0, k);
-  const commitAt = res.commit ? res.commit.at : null;
-  $("words").innerHTML = res.steps.map((s, i) => {
-    if (i >= k) return "";
-    let cls = "w";
-    if (i === k - 1) cls += " now";
-    if (commitAt === s.i) cls += " commit";
-    else if (commitAt && s.i > commitAt) cls += " after";
-    const r = s.roman ? ` <span class="muted" style="font-size:12px">${esc(s.roman)}</span>` : "";
-    return `<span class="${cls}">${esc(s.word)}${r}</span>`;
-  }).join("") || '<span class="muted">…</span>';
+const SLOTLABEL = { category: "category", colour: "colour", size: "size", brand: "brand" };
 
-  const cur = steps[steps.length - 1];
-  const done = k >= res.steps.length;
-  const committed = commitAt && commitAt <= k;
-  $("stats").innerHTML = [
-    ["words heard", `${k} / ${res.words}`],
-    ["products that fit", cur ? cur.candidates ?? "—" : "1074"],
-    ["could still be it", cur ? cur.possible ?? "—" : "—"],
-    ["committed", committed ? `word ${commitAt}` : "not yet"],
-    ["searches", done ? res.searches : "…"],
-    ["agent time", done ? `${res.ms} ms` : "…"],
-  ].map(([l, v]) => `<div class="stat"><span>${l}</span><b>${esc(v)}</b></div>`).join("");
+function render(res, text) {
+  // ghost completion
+  const comp = res.completions || [];
+  const partial = res.partial || "";
+  if (comp.length && partial && text.endsWith(partial)) {
+    const rest = comp[0].slice(partial.length);
+    $("ghost").innerHTML = `<span class="typed">${esc(text)}</span>${esc(rest)}`;
+    $("hint").innerHTML = `<kbd>Tab</kbd> to complete <b>${esc(comp[0])}</b>` + (comp.length > 1 ? ` · or ${comp.slice(1, 4).map(esc).join(", ")}` : "");
+  } else {
+    $("ghost").innerHTML = "";
+    $("hint").textContent = res.code_mixed ? "Code-mixed request detected: waiting one extra word after each value, in case of 'nahi / illa / na na'." : "";
+  }
 
-  $("rows").innerHTML = steps.map(s => {
-    const sl = s.slots || {};
-    const pend = new Set(s.pending || []);
-    const cell = key => sl[key] ? (pend.has(key) ? `<span class="warn">${esc(sl[key])}?</span>` : esc(sl[key])) : '<span class="muted">·</span>';
-    const fitW = s.candidates ? Math.max(4, 80 * Math.log(s.candidates + 1) / Math.log(1075)) : 0;
-    let dec = '<span class="muted">wait</span>';
-    if (s.commit) dec = `<b class="ok">COMMIT ${esc(s.commit)}</b>`;
-    else if (s.possible === 1 && !s.safe) dec = '<span class="warn">sure, but holding (correction risk)</span>';
-    else if (s.possible === 1 && pend.size) dec = '<span class="warn">sure, word unfinished</span>';
-    const gain = s.gain == null ? '<span class="muted">·</span>' : (s.gain >= 1 ? "safe" : s.gain.toFixed(2));
-    return `<tr class="${s.commit ? "commitrow" : ""}"><td class="muted">${s.i}</td><td>${esc(s.word)}</td>
-      <td>${cell("category")}</td><td>${cell("colour")}</td><td>${cell("size")}</td><td>${cell("brand")}</td>
-      <td>${s.max_price ?? '<span class="muted">·</span>'}</td>
-      <td><span class="funnel"><i style="width:${fitW}px"></i></span> ${s.candidates ?? ""}</td>
-      <td>${s.possible ?? ""}</td><td>${gain}</td><td>${dec}</td></tr>`;
+  // status
+  const st = $("status");
+  const committed = res.commit;
+  let cls = "s-idle", msg = "Waiting for you to type";
+  if (res.words) {
+    const changed = committed && res.final && res.final.product_id !== committed.product.product_id;
+    if (changed) { cls = "s-hold"; msg = `You corrected yourself, so I switched products (early guess at word ${committed.at} was off)`; }
+    else if (committed) { cls = "s-found"; msg = `Found it at word ${committed.at} of ${res.words}`; }
+    else if (res.possible === 1) { cls = "s-hold"; msg = "I think I know it. Holding a moment in case you correct yourself…"; }
+    else { cls = "s-narrow"; msg = `Narrowing down… ${res.matches.toLocaleString("en-IN")} products fit`; }
+  }
+  st.className = cls; $("stext").textContent = msg;
+
+  // understood filters
+  const pend = new Set(res.pending || []);
+  const sl = res.slots || {};
+  $("slots").innerHTML = ["category", "colour", "size", "brand"].map(k => {
+    const v = sl[k];
+    if (!v) return `<span class="slot empty">${SLOTLABEL[k]}</span>`;
+    return `<span class="slot ${pend.has(k) ? "pending" : ""}">${SLOTLABEL[k]}: <b>${esc(v)}</b>${pend.has(k) ? "?" : ""}</span>`;
+  }).join("") + (res.max_price ? `<span class="slot">max: <b>₹${res.max_price.toLocaleString("en-IN")}</b></span>` : "");
+
+  // found card
+  if (committed) {
+    const changedNow = res.final && res.final.product_id !== committed.product.product_id;
+    const p = changedNow ? res.final : committed.product;
+    $("found").innerHTML = `<div class="found"><div><div class="t">${esc(p.title)} <span class="tag">${esc(p.product_id)}</span></div>
+      <div class="muted">${esc(p.brand)} · ${esc(p.category)} · ${esc(p.colour)}${p.size ? " · size " + esc(p.size) : ""} · ${res.searches} search${res.searches === 1 ? "" : "es"}</div></div>
+      <div class="price">₹${p.price.toLocaleString("en-IN")}</div></div>`;
+  } else $("found").innerHTML = "";
+
+  // suggestions
+  const add = res.add || [];
+  let html = "";
+  if (comp.length) html += `<span class="label">complete</span>` + comp.map(c => `<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  if (add.length && !committed) html += `<span class="label" style="margin-left:6px">add ${esc(add[0].slot)}</span>` +
+    add.map(a => `<button class="chip" data-a="${esc(a.slot === "size" ? "size " + a.value : a.value)}">${esc(a.label)}<small>${a.n}</small></button>`).join("");
+  $("sugg").innerHTML = html;
+  $("sugg").querySelectorAll("[data-c]").forEach(b => b.onclick = () => acceptCompletion(b.dataset.c));
+  $("sugg").querySelectorAll("[data-a]").forEach(b => b.onclick = () => appendWord(b.dataset.a));
+
+  // matching products
+  $("mcount").textContent = (res.words ? res.matches : 1074).toLocaleString("en-IN");
+  const hit = res.final && committed ? res.final.product_id : (committed ? committed.product.product_id : null);
+  $("grid").innerHTML = (res.cards || []).map(p => `<div class="p ${p.product_id === hit ? "hit" : ""}">
+      <div class="t">${esc(p.title)}</div><div class="m">${esc(p.brand)} · ${esc(p.colour)}${p.size ? " · " + esc(p.size) : ""}</div>
+      <div class="pr">₹${p.price.toLocaleString("en-IN")}</div></div>`).join("") || `<span class="muted">Type to see matches.</span>`;
+
+  // table
+  $("rows").innerHTML = (res.steps || []).map(s => {
+    const x = s.slots || {}, pd = new Set(s.pending || []);
+    const c = k => x[k] ? (pd.has(k) ? `<span class="warn">${esc(x[k])}?</span>` : esc(x[k])) : '<span class="muted">·</span>';
+    let d = '<span class="muted">wait</span>';
+    if (s.commit) d = `<b class="ok">COMMIT ${esc(s.commit)}</b>`;
+    else if (s.possible === 1) d = '<span class="warn">sure, holding</span>';
+    const w = s.roman ? `${esc(s.word)} <span class="muted">${esc(s.roman)}</span>` : esc(s.word);
+    return `<tr class="${s.commit ? "commitrow" : ""}"><td class="muted">${s.i}</td><td>${w}</td><td>${c("category")}</td><td>${c("colour")}</td>
+      <td>${c("size")}</td><td>${c("brand")}</td><td>${s.max_price ?? '<span class="muted">·</span>'}</td><td>${s.candidates ?? ""}</td><td>${s.possible ?? ""}</td><td>${d}</td></tr>`;
   }).join("");
-
-  const box = $("result");
-  if (!committed && !done) { box.style.display = "none"; return; }
-  box.style.display = "block";
-  const p = committed ? res.commit.product : res.final;
-  const finalOk = done && res.final && committed && res.final.product_id === res.commit.product.product_id;
-  let status = "";
-  if (done) {
-    if (!committed) status = `<span class="muted">Waited for the whole request (no early commit). Final answer below.</span>`;
-    else if (finalOk) status = `<span class="ok">Committed ${res.words - commitAt} word(s) before the end · earliness ${(res.earliness * 100).toFixed(0)}% · confirmed at the end with no extra search</span>`;
-    else status = `<span class="bad">The end of the request changed the answer (correction).</span>`;
-  } else status = `<span class="ok">Shown to the shopper at word ${commitAt}, while they are still typing…</span>`;
-  const show = done ? res.final : p;
-  box.innerHTML = show ? `<div class="product"><div>
-      <div class="t">${esc(show.title)} <span class="tag">${esc(show.product_id)}</span></div>
-      <div class="muted">${esc(show.brand)} · ${esc(show.category)} · ${esc(show.colour)}${show.size ? " · size " + esc(show.size) : ""}</div>
-      <div style="margin-top:6px">${status}</div></div>
-      <div style="font-size:22px;font-weight:600">₹${show.price.toLocaleString("en-IN")}</div></div>
-      ${res.code_mixed ? '<div style="margin-top:8px"><span class="tag">code-mixed request: extra correction buffer on</span></div>' : ""}`
-    : `<span class="bad">No product found.</span>`;
 }
+refresh();
 </script>
 </body>
 </html>

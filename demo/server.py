@@ -68,6 +68,75 @@ def run(text, margin):
             "code_mixed": bool(agent_mod.parse(words, ag.lex).code_mixed) if words else False}
 
 
+# ----------------------------------------------------------------------------- live typing
+_AG = agent_mod.Agent(Tools())
+VOCAB = sorted({b for b in _AG.facets.brands}
+               | {p["category"] for p in CATALOGUE.values()} | {p["colour"] for p in CATALOGUE.values()}
+               | {"running shoes", "sneakers", "slides", "floaters", "hoodie", "t-shirt", "tee", "joggers",
+                  "trackpants", "denims", "jacket", "kurta", "dress", "backpack", "rucksack", "cap", "wallet",
+                  "watch", "headphones", "navy blue", "olive green", "size", "under", "below", "within",
+                  "budget", "small", "medium", "large", "extra large", "extra small", "double XL"}, key=str.lower)
+SLOT_ORDER = ("category", "colour", "brand", "size")
+
+
+def _fmt_size(v):
+    return v if not v or not v.isdigit() else ("UK " + v if int(v) < 20 else v + " waist")
+
+
+def live(text, margin):
+    """State after the words typed so far (the unfinished last word is used only for completions)."""
+    ends_with_space = text.endswith(" ")
+    words = text.split()
+    partial = "" if ends_with_space or not words else words[-1]
+    done_words = words if ends_with_space else words[:-1]
+    res = run(" ".join(done_words), margin) if done_words else {"steps": [], "commit": None, "final": None,
+                                                                 "searches": 0, "ms": 0, "words": 0,
+                                                                 "earliness": 0, "code_mixed": False}
+    last = res["steps"][-1] if res["steps"] else None
+    slots = dict(last["slots"]) if last else {}
+    pending = set(last["pending"]) if last else set()
+    # a slot that already has a value stays (a trailing number only *might* relabel it)
+    pending = {k for k in pending if not slots.get(k)}
+    known = {k: v for k, v in slots.items() if v and " / " not in str(v)}
+    # products matching what is understood so far (display only)
+    match = [p for p in CATALOGUE.values() if all(str(p[k]).lower() == str(v).lower() for k, v in known.items())]
+    if last and last.get("max_price"):
+        match = [p for p in match if p["price"] <= last["max_price"]] or match
+    match.sort(key=lambda p: p["price"])
+    seen, cards = set(), []
+    for p in match:
+        key = (p["title"], p["size"])
+        if key in seen:
+            continue
+        seen.add(key)
+        cards.append(p)
+        if len(cards) == 6:
+            break
+    # completions for the unfinished word
+    comp = []
+    if partial:
+        pl = partial.lower()
+        comp = [v for v in VOCAB if v.lower().startswith(pl) and v.lower() != pl][:6]
+    # what to add next: the missing slot that splits the matches most
+    add = []
+    if match and len(match) > 1:
+        for k in SLOT_ORDER:
+            if k in known:
+                continue
+            vals = {}
+            for p in match:
+                if p[k]:
+                    vals[p[k]] = vals.get(p[k], 0) + 1
+            if len(vals) > 1:
+                add = [{"slot": k, "value": v, "label": _fmt_size(v) if k == "size" else v, "n": n}
+                       for v, n in sorted(vals.items(), key=lambda t: -t[1])[:8]]
+                break
+    return {**res, "partial": partial, "slots": slots, "pending": sorted(pending),
+            "max_price": last["max_price"] if last else None, "matches": len(match), "cards": cards,
+            "completions": comp, "add": add,
+            "possible": last["possible"] if last else None}
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -88,10 +157,11 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, "not found", "text/plain")
 
     def do_POST(self):
-        if self.path != "/api/run":
+        if self.path not in ("/api/run", "/api/live"):
             return self._send(404, "not found", "text/plain")
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-        res = run(body.get("text", "")[:500], float(body.get("margin", agent_mod.RISK_MARGIN)))
+        fn = live if self.path == "/api/live" else run
+        res = fn(body.get("text", "")[:500], float(body.get("margin", agent_mod.RISK_MARGIN)))
         self._send(200, json.dumps(res, ensure_ascii=False), "application/json; charset=utf-8")
 
 
