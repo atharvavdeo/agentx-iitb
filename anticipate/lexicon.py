@@ -142,7 +142,7 @@ PRICE_CUES_BEFORE = {"under", "below", "within", "max", "maximum", "budget", "up
 PRICE_CUES_AFTER = {"tak", "se", "kam", "rupees", "rs", "andar", "budget", "max", "only", "limit", "bucks", "inr",
                     "rupaye", "rupay", "or", "and", "ka"}
 SIZE_CUES_BEFORE = {"size", "uk", "waist", "us", "sz", "kamar"}
-SIZE_CUES_AFTER = {"size", "uk", "waist", "number", "no", "kamar"}
+SIZE_CUES_AFTER = {"size", "uk", "waist", "number", "no", "kamar", "inch", "inches"}
 
 CORRECTION_CUES = [
     ("no",), ("oops",), ("sorry",), ("wait",), ("actually",), ("rather",), ("i", "mean"), ("i", "meant"),

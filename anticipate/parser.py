@@ -18,6 +18,10 @@ from langpacks import PACKS, REGIONAL_MARKERS
 
 SLOTS = ("category", "colour", "size", "brand")
 NEGATORS = {"not", "except", "without", "avoid", "but"}
+UNIT_WORDS = {"inch", "inches", "cm", "mm", "gb", "tb", "mb", "mah", "kg", "kgs", "grams", "gram", "litre",
+              "litres", "liter", "ml", "watt", "watts", "hz", "megapixel", "mp", "pack", "pcs", "pieces", "years",
+              "year", "months", "month", "days", "day", "hours", "hrs", "percent", "feet", "ft", "metre",
+              "meter", "meters"}
 TENS = {"twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "bees", "tees",
         "chalis", "pachaas"}
 NUMERIC_SIZES = {"6", "7", "8", "9", "10", "11", "28", "30", "32", "34", "36"}
@@ -356,6 +360,11 @@ def parse(words, lex, size_values_for=None):
             size_str = str(ival) if float(ival) == val else None
             size_cued = before in SIZE_CUES_BEFORE or after in SIZE_CUES_AFTER or before2 == "size"
             price_cued = before in PRICE_CUES_BEFORE or after in PRICE_CUES_AFTER or is_digit_k
+            waist_inch = after in ("inch", "inches") and str(int(val)) in {"28", "30", "32", "34", "36"}
+            if not waist_inch and (after in UNIT_WORDS or (after and re.fullmatch(r"(gb|tb|mb|mah|cm|mm|kg|g|ml|hz)", after))):
+                P.last_content = max(P.last_content, i + L)
+                i += L
+                continue                       # "6 inch", "128 GB": a spec, not a size or a price
             native = any(x in NATIVE_NUMBER_WORDS for x in toks[i:i + L])
             if native and not size_cued and val < 100:
                 pass                           # "padi" alone may be part of "padihenu" (1500): ignore

@@ -189,6 +189,12 @@ function render(res, text) {
     if (changed) { cls = "s-hold"; msg = `You corrected yourself, so I switched products (early guess at word ${committed.at} was off)`; }
     else if (committed) { cls = "s-found"; msg = `Found it at word ${committed.at} of ${res.words}`; }
     else if (res.possible === 1) { cls = "s-hold"; msg = "I think I know it. Holding a moment in case you correct yourself…"; }
+    else if ((res.unknown || []).length && !(res.slots || {}).category) {
+      const u = res.unknown[res.unknown.length - 1];
+      cls = "s-hold";
+      msg = u.near.length ? `"${u.word}" isn't a product type here. Did you mean ${u.near.join(" or ")}?`
+                          : `This store doesn't sell "${u.word}". It carries ${res.categories.length} kinds of product (listed below).`;
+    }
     else { cls = "s-narrow"; msg = `Narrowing down… ${res.matches.toLocaleString("en-IN")} products fit`; }
   }
   st.className = cls; $("stext").textContent = msg;
@@ -217,6 +223,13 @@ function render(res, text) {
   if (comp.length) html += `<span class="label">complete</span>` + comp.map(c => `<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join("");
   if (add.length && !committed) html += `<span class="label" style="margin-left:6px">add ${esc(add[0].slot)}</span>` +
     add.map(a => `<button class="chip" data-a="${esc(a.slot === "size" ? "size " + a.value : a.value)}">${esc(a.label)}<small>${a.n}</small></button>`).join("");
+  const unk = res.unknown || [];
+  if (unk.length) {
+    html += `<span class="label" style="margin-left:6px">not understood</span>` + unk.map(u => `<span class="slot pending">${esc(u.word)}</span>`).join("");
+    const near = [...new Set(unk.flatMap(u => u.near))];
+    if (near.length && !(res.slots || {}).category) html += `<span class="label" style="margin-left:6px">did you mean</span>` + near.map(c => `<button class="chip" data-a="${esc(c)}">${esc(c)}</button>`).join("");
+    else if (!(res.slots || {}).category) html += `<div style="width:100%;margin-top:6px" class="muted">This store sells: ${res.categories.map(esc).join(", ")}.</div>`;
+  }
   $("sugg").innerHTML = html;
   $("sugg").querySelectorAll("[data-c]").forEach(b => b.onclick = () => acceptCompletion(b.dataset.c));
   $("sugg").querySelectorAll("[data-a]").forEach(b => b.onclick = () => appendWord(b.dataset.a));

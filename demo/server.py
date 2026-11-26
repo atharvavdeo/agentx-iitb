@@ -77,6 +77,37 @@ VOCAB = sorted({b for b in _AG.facets.brands}
                   "watch", "headphones", "navy blue", "olive green", "size", "under", "below", "within",
                   "budget", "small", "medium", "large", "extra large", "extra small", "double XL"}, key=str.lower)
 SLOT_ORDER = ("category", "colour", "brand", "size")
+CATEGORIES = sorted({p["category"] for p in CATALOGUE.values()})
+from parser import norm_word, STOP                   # noqa: E402
+from langpacks import REGIONAL_MARKERS              # noqa: E402
+_TEXT = [(p["category"], (p["title"] + " " + p["category"]).lower(), p["description"].lower()) for p in CATALOGUE.values()]
+
+
+def unknown_words(words):
+    """Content words the agent could not place, with catalogue categories whose text mentions them."""
+    out = []
+    lex = _AG.lex
+    toks = [norm_word(w) for w in words]
+    text = " " + " ".join(toks) + " "
+    standalone = {p[0] for _, table in lex.tables for p, _ in table if len(p) == 1}
+    multi = [p for _, table in lex.tables for p, _ in table if len(p) > 1]
+    for w, t in zip(words, toks):
+        if len(t) < 3 or not t.isalpha() or t in STOP or t in REGIONAL_MARKERS or t in standalone:
+            continue
+        if t in lex.known_words and (t not in {x for p in multi for x in p}
+                                     or any(t in p and " " + " ".join(p) + " " in text for p in multi)):
+            continue                           # a cue word, or part of a phrase that is really there
+        if lex.canon(t) != t or lex.fuzzy_brand(t):
+            continue
+        cats = {}
+        stem = t[:-1] if t.endswith("s") else t
+        for c, title, desc in _TEXT:
+            if stem in title:
+                cats[c] = cats.get(c, 0) + 10      # named in the product title: strong hint
+            elif stem in desc:
+                cats[c] = cats.get(c, 0) + 1
+        out.append({"word": w.strip(",.?!"), "near": [c for c, k in sorted(cats.items(), key=lambda x: -x[1])[:2]]})
+    return out
 
 
 def _fmt_size(v):
@@ -133,7 +164,7 @@ def live(text, margin):
                 break
     return {**res, "partial": partial, "slots": slots, "pending": sorted(pending),
             "max_price": last["max_price"] if last else None, "matches": len(match), "cards": cards,
-            "completions": comp, "add": add,
+            "completions": comp, "add": add, "unknown": unknown_words(done_words), "categories": CATEGORIES,
             "possible": last["possible"] if last else None}
 
 
