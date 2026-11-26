@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from lexicon import (CATEGORY_PHRASES, COLOUR_PHRASES, LETTER_SIZE_PHRASES, UNITS, SCALES, FRACTIONS,
                      MODIFIERS, WEAK_NUMBERS, PRICE_CUES_BEFORE, PRICE_CUES_AFTER, SIZE_CUES_BEFORE,
                      SIZE_CUES_AFTER, CORRECTION_CUES, TAIL_TRIGGERS,
-                     LATE_CUES, NATIVE_NUMBER_WORDS)
+                     LATE_CUES, NATIVE_NUMBER_WORDS, BASE_WORDS)
 from translit import has_indic, romanise
 from langpacks import PACKS, REGIONAL_MARKERS
 
@@ -133,7 +133,7 @@ class Lexicon:
                 for ws in pk[group].values():
                     self.pack_words |= {w for x in ws for w in x.split()}
             self.pack_words |= set(pk["numbers"]) | {w for c in pk["correction"] + pk["late"] for w in c.split()}
-        self.pack_words -= STOP
+        self.pack_words -= STOP | BASE_WORDS
         self.canon_index = {k: next(iter(v)) for k, v in index.items() if len(v) == 1 or
                             len({self._slot_of(x) for x in v}) == 1}
 

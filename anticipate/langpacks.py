@@ -152,4 +152,10 @@ REGIONAL_MARKERS = {
     "mala", "pahije", "havay", "dakhva", "aahe", "mane", "joie", "batavo", "menu", "chahida", "chahidi",
     "chahide", "paaji", "veere", "amar", "chai", "dekhao", "ache", "enakku", "venum", "kaatunga", "irukka",
     "naaku", "kavali", "chupinchandi", "unda", "nanage", "beku", "torisi", "ideya", "dada",
+    # Hindi/Punjabi function words and numbers that the base lexicon already reads
+    "nahi", "nahin", "matlab", "tak", "se", "kam", "wala", "wale", "wali", "ka", "ki", "ke", "hai", "hain",
+    "sau", "hazaar", "hazar", "hajar", "das", "saat", "aath", "nau", "paanch", "chaar", "kaala", "kaali",
+    "kala", "kali", "safed", "laal", "neela", "neeli", "peela", "peeli", "hara", "hari", "bhura", "bhoora",
+    "gulabi", "dikhaiye", "ji", "di", "da", "vich", "andar", "upar", "zyada", "mein", "bhi", "aur", "haan",
+    "bhai", "pandrah", "dedh", "dhai", "saadhe", "che", "porjonto", "moddhe", "takar", "sorry sorry", "kulla",
 }

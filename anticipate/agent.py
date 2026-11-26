@@ -18,6 +18,8 @@ RISK_MARGIN = float(os.environ.get("AGENT_RISK_MARGIN", "0.05"))
 # Search budget per request (stretch goal: tunable limit on wasted searches).
 MAX_SEARCHES = int(os.environ.get("AGENT_MAX_SEARCHES", "2"))
 
+SLOT_TRAILERS = {"number", "size", "saiz", "uk", "waist", "kamar", "komor", "ka", "ki", "ke", "wala", "wali",
+                 "colour", "color", "rang", "brand", "ji", "da", "di", "na", "nu", "ni", "no", "chi", "cha", "che"}
 PRICE_START = {"under", "below", "within", "max", "budget", "upto", "up", "less", "not", "rs", "₹"}
 
 
@@ -94,6 +96,15 @@ class Agent:
         if P.connectors or (P.cues and P.cues[-1] <= last_set):
             return True                       # the one late constraint / correction already happened
         last_word = self.words[-1]
+        if P.code_mixed and P.set_at:
+            # Indian languages correct after the value ("10 number, nahi, 11"; "karuppu, illa illa, vellai"),
+            # so wait for one word past the latest value and its trailing words before committing.
+            toks = [w.lower().strip(",.?!") for w in self.words]
+            end = max(P.set_at.values())
+            while end < P.n and toks[end] in SLOT_TRAILERS:
+                end += 1
+            if P.n <= end:
+                return False
         if last_word.endswith("."):
             return False                      # "size M." -> something usually follows
         if P.max_price is None:

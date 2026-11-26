@@ -174,6 +174,11 @@ TAIL_PHRASES = [
 # ----------------------------------------------------------------------------- language packs
 from langpacks import PACKS  # noqa: E402
 
+# Words the English lexicon already knew: never treated as a sign of a code-mixed request.
+BASE_WORDS = {w for d in (CATEGORY_PHRASES, COLOUR_PHRASES) for ps in d.values() for p in ps for w in p.split()}
+BASE_WORDS |= {w for c in CORRECTION_CUES for w in c} | {w for t in TAIL_TRIGGERS for w in t} | set(UNITS) \
+    | set(SCALES) | {w for k in LETTER_SIZE_PHRASES for w in k.split()}
+
 LATE_CUES = [("and",), ("also",), ("aur",), ("plus",), ("additionally",), ("btw",), ("oh", "and"),
              ("by", "the", "way"), ("one", "more", "thing"), ("ek", "aur", "baat")]
 NATIVE_NUMBER_WORDS = set()
