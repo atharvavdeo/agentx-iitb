@@ -147,7 +147,9 @@ class Lexicon:
         for value, phrases in CATEGORY_PHRASES.items():
             forms = set(phrases)
             for p in phrases:                  # add the other number: "sneaker" <-> "sneakers"
-                forms.add(p[:-1] if p.endswith("s") and not p.endswith("ss") else p + "s")
+                other = p[:-1] if p.endswith("s") and not p.endswith("ss") else p + "s"
+                if other not in STOP:              # never turn "can"/"top" style words into products
+                    forms.add(other)
             cats[value] = sorted(forms)
         self.cat = _phrase_table(cats)
         self.col = _phrase_table(COLOUR_PHRASES)
@@ -191,9 +193,12 @@ class Lexicon:
         self.known_words |= set(REGIONAL_MARKERS)
         self._build_corrector()
         self.variants = {}
+        self.blocked = set()
         vpath = Path(__file__).with_name("variants.json")
         if vpath.exists() and os.environ.get("AGENT_VARIANTS", "1") != "0":
-            self.variants = json.loads(vpath.read_text())["forms"]
+            vdata = json.loads(vpath.read_text())
+            self.variants = vdata["forms"]
+            self.blocked = set(vdata.get("blocked", []))
             self.word_codes = json.loads(Path(__file__).with_name("codes.json").read_text())["words"]
 
     # ------------------------------------------------------------------ typo correction
@@ -215,7 +220,8 @@ class Lexicon:
         if t in self._fix_cache:
             return self._fix_cache[t]
         best = None
-        if len(t) >= 4 and t.isalpha() and t not in self.known_words and t not in STOP:
+        if len(t) >= 4 and t.isalpha() and t not in self.known_words and t not in STOP \
+                and t not in getattr(self, "blocked", ()):
             maxd = 2 if len(t) >= 8 else 1
             cands = set()
             for d in _deletes(t, maxd):
@@ -236,14 +242,14 @@ class Lexicon:
 
     def split(self, t):
         """'loomsynavy' -> ['loomsy', 'navy'], 'showme' -> ['show', 'me']; None if no clean split."""
-        if len(t) < 6 or not t.isalpha() or t in self.known_words:
+        if len(t) < 6 or not t.isalpha() or t in self.known_words or t in getattr(self, "blocked", ()):
             return None
         ok = lambda s: s in self.known_words or s in STOP
         best = None
         for k in range(2, len(t) - 1):
             a, b = t[:k], t[k:]
-            fa = a if ok(a) else self.fix(a)
-            fb = b if ok(b) else self.fix(b)
+            fa = a if ok(a) else (self.fix(a) if len(a) >= 5 else None)   # short halves must be exact
+            fb = b if ok(b) else (self.fix(b) if len(b) >= 5 else None)
             if fa and fb and (len(a) >= 3 or a in STOP) and (len(b) >= 3 or b in STOP):
                 cost = (a != fa) + (b != fb)
                 if best is None or cost < best[0]:

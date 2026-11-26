@@ -12,6 +12,10 @@ sys.path.insert(0, str(HERE))
 from parser import Lexicon, parse, SLOTS  # noqa: E402
 from logic import Facets                    # noqa: E402
 from futures import FutureModel, state_of   # noqa: E402
+from decoder import Decoder                 # noqa: E402
+
+USE_DECODER = os.environ.get("AGENT_DECODER", "1") != "0"
+DECODER_CLASH = os.environ.get("AGENT_DECODER_CLASH", "0") != "0"   # block commits on clashes (off: costs earliness)
 
 # Risk dial: commit only if the imagined-futures gain beats this. 0.05 default (score flat from -0.05 to 0.05, fewer wrong commits), higher = safer.
 RISK_MARGIN = float(os.environ.get("AGENT_RISK_MARGIN", "0.05"))
@@ -37,6 +41,7 @@ class Agent:
         self.facets = Facets(_find_catalogue())
         self.lex = Lexicon(self.facets.brands)
         self.futures = FutureModel(margin=RISK_MARGIN)
+        self.decoder = Decoder(self.facets, self.lex) if USE_DECODER else None
 
     # ------------------------------------------------------------------ per request
     def start(self, request_id):
@@ -75,6 +80,12 @@ class Agent:
         self.trace.append({"word": word, "candidates": len(cands), "possible": len(possible),
                            "pending": sorted(P.pending), "gain": gain, "safe": safe,
                            "slots": dict(P.slots), "max_price": P.max_price})
+        if unique and safe and not P.pending and self.committed is None and self.decoder and DECODER_CLASH:
+            _, clash = self.decoder.posterior(self.words, P)
+            if clash:
+                safe = False                  # an unparsed word looks like a different value: wait
+                self.trace[-1]["safe"] = False
+                self.trace[-1]["clash"] = clash
         if unique and safe and not P.pending and self.committed is None:
             prod = self._fetch(possible[0])
             if prod:
@@ -116,6 +127,11 @@ class Agent:
     def finish(self):
         P = parse(self.words, self.lex)
         item, used = self.facets.answer(P.slots)
+        relaxed = item is not None and any(P.slots.get(k) is not None and used.get(k) is None for k in SLOTS)
+        if self.decoder and (item is None or relaxed or P.slots.get("category") is None):
+            top, p, margin, _ = self.decoder.top(self.words, P)
+            if top is not None and p >= 0.5:
+                item = top                    # the parser's slots fit nothing: trust the soft decoder
         if item is None:
             return self.committed["product_id"] if self.committed else None
         c = self.committed

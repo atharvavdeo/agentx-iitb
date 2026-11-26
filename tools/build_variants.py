@@ -259,6 +259,25 @@ def protected_words(seeds):
                     prot.add(t)
     for r in csv.DictReader(open(ROOT / "ps1-anticipatory-commerce/catalogue.csv")):
         prot |= set(re.findall(r"[a-z]+", (r["title"] + " " + r["description"]).lower()))
+    # real English words (system dictionary, build time only) and words real requests use a lot
+    # (Mercury tuning set, never the held-out set): "send" must not become "sand", "amra" not "akra"
+    d = Path("/usr/share/dict/words")
+    if d.exists():
+        prot |= {w.strip().lower() for w in d.open() if w.strip().isalpha() and len(w.strip()) >= 3}
+    tune = ROOT / "gen/tune_clean.jsonl"
+    if tune.exists():
+        cnt = defaultdict(int)
+        for line in open(tune, encoding="utf-8"):
+            for w in json.loads(line)["words"]:
+                t = re.sub(r"[^a-z]", "", w.lower())
+                if len(t) >= 3:
+                    cnt[t] += 1
+        frequent = {w for w, c in cnt.items() if c >= 3}
+        # a frequent word that is just a cheap misspelling of a known word ("snkrs", "nvy") is not protected
+        cheap = set()
+        for s in seeds:
+            cheap |= {v for v, c in variants_of(s) if c <= 1.2}
+        prot |= frequent - cheap
     return prot - set(seeds)                         # a seed is never "protected" against itself
 
 
@@ -271,9 +290,12 @@ def main():
     ordinary_by_len = defaultdict(set)
     for o in ordinary:
         ordinary_by_len[len(o)].add(o)
+    blocked = set()
     for w in sorted(seeds):
         for v, c in variants_of(w):
             if v in prot or (v != w and too_close_to_ordinary(v, w, ordinary_by_len)):
+                if v != w and len(v) >= 3:
+                    blocked.add(v)              # a real word that looks like a misspelling: never "fix" it
                 continue
             if v in seeds and v != w:
                 continue                             # a variant must not overwrite another real word
@@ -320,7 +342,16 @@ def main():
                 forms[g][cw] = min(forms[g].get(cw, 9), 0.5)
                 syn += 1
     print(f"mercury: +{added} spelling entries, +{syn} synonym entries")
-    out = {"version": 1, "forms": {f: sorted(d.items(), key=lambda t: t[1]) for f, d in forms.items()}}
+    # words from requests that the runtime fallbacks might wrongly split or fix
+    for f in ("gen/tune_clean.jsonl", "ps1-anticipatory-commerce/dev.jsonl"):
+        p = ROOT / f
+        if p.exists():
+            for line in open(p, encoding="utf-8"):
+                for w in json.loads(line)["words"]:
+                    t = re.sub(r"[^a-z]", "", w.lower())
+                    if t in prot and len(t) >= 5:
+                        blocked.add(t)
+    out = {"version": 1, "blocked": sorted(blocked), "forms": {f: sorted(d.items(), key=lambda t: t[1]) for f, d in forms.items()}}
     (ROOT / "anticipate/codes.json").write_text(json.dumps(
         {"codes": codes, "words": {w: sorted(s) for w, s in sorted(seeds.items())}}, indent=0))
     (ROOT / "anticipate/variants.json").write_text(json.dumps(out, separators=(",", ":")))

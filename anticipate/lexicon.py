@@ -76,7 +76,7 @@ EXTRA_CATEGORY = {
     "kurtas": ["ethnic top", "ethnic kurta", "kurta top", "anarkali"],
     "backpacks": ["daypack", "haversack", "knapsack", "travel bag", "laptop backpack"],
     "caps": ["snapback", "trucker cap", "trucker hat", "dad cap", "dad hat"],
-    "headphones": ["earbuds", "headphone set", "wireless headphones", "cans"],
+    "headphones": ["earbuds", "headphone set", "wireless headphones"],
     "watches": ["analog watch", "smartwatch", "chronograph", "timepieces"],
     "wallets": ["batua", "billfold", "money purse", "card wallet"],
 }
