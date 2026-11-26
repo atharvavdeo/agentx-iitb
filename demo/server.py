@@ -97,8 +97,8 @@ def unknown_words(words):
         if t in lex.known_words and (t not in {x for p in multi for x in p}
                                      or any(t in p and " " + " ".join(p) + " " in text for p in multi)):
             continue                           # a cue word, or part of a phrase that is really there
-        if lex.canon(t) != t or lex.fuzzy_brand(t):
-            continue
+        if lex.canon(t) != t or lex.fuzzy_brand(t) or lex.fix(t) or lex.split(t):
+            continue                           # it was understood after a spelling fix
         cats = {}
         stem = t[:-1] if t.endswith("s") else t
         for c, title, desc in _TEXT:
@@ -165,6 +165,9 @@ def live(text, margin):
     return {**res, "partial": partial, "slots": slots, "pending": sorted(pending),
             "max_price": last["max_price"] if last else None, "matches": len(match), "cards": cards,
             "completions": comp, "add": add, "unknown": unknown_words(done_words), "categories": CATEGORIES,
+            "fixes": [{"from": w.strip(",.?!"), "to": " ".join(_AG.lex.tokens_for(w, False))} for w in done_words
+                      if norm_word(w) and " ".join(_AG.lex.tokens_for(w, False)) != norm_word(w)
+                      and norm_word(w).isalpha()],
             "possible": last["possible"] if last else None}
 
 

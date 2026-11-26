@@ -213,7 +213,8 @@ function render(res, text) {
     const changedNow = res.final && res.final.product_id !== committed.product.product_id;
     const p = changedNow ? res.final : committed.product;
     $("found").innerHTML = `<div class="found"><div><div class="t">${esc(p.title)} <span class="tag">${esc(p.product_id)}</span></div>
-      <div class="muted">${esc(p.brand)} · ${esc(p.category)} · ${esc(p.colour)}${p.size ? " · size " + esc(p.size) : ""} · ${res.searches} search${res.searches === 1 ? "" : "es"}</div></div>
+      <div class="muted">${esc(p.brand)} · ${esc(p.category)} · ${esc(p.colour)}${p.size ? " · size " + esc(p.size) : ""} · ${res.searches} search${res.searches === 1 ? "" : "es"}</div>
+      ${res.max_price && p.price > res.max_price ? `<div class="warn" style="margin-top:4px">Nothing like this under ₹${res.max_price.toLocaleString("en-IN")}; this is the cheapest match.</div>` : ""}</div>
       <div class="price">₹${p.price.toLocaleString("en-IN")}</div></div>`;
   } else $("found").innerHTML = "";
 
@@ -223,6 +224,8 @@ function render(res, text) {
   if (comp.length) html += `<span class="label">complete</span>` + comp.map(c => `<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join("");
   if (add.length && !committed) html += `<span class="label" style="margin-left:6px">add ${esc(add[0].slot)}</span>` +
     add.map(a => `<button class="chip" data-a="${esc(a.slot === "size" ? "size " + a.value : a.value)}">${esc(a.label)}<small>${a.n}</small></button>`).join("");
+  const fx = res.fixes || [];
+  if (fx.length) html += `<span class="label">read as</span>` + fx.map(f => `<span class="slot">${esc(f.from)} → <b>${esc(f.to)}</b></span>`).join("");
   const unk = res.unknown || [];
   if (unk.length) {
     html += `<span class="label" style="margin-left:6px">not understood</span>` + unk.map(u => `<span class="slot pending">${esc(u.word)}</span>`).join("");
