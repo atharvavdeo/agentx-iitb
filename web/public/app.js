@@ -102,11 +102,29 @@ function log(k, extra) {
   buf.push({ k, seq: seq++, t: Math.round(performance.now() - T0), ...extra });
   if (buf.length >= 40) flush();
 }
-function flush(beacon) {
+let sending = false;
+async function flush(beacon) {
   if (!buf.length) return;
-  const body = JSON.stringify({ sid, events: buf.splice(0, 100) });
-  if (beacon && navigator.sendBeacon) navigator.sendBeacon("/api/log", new Blob([body], { type: "application/json" }));
-  else fetch("/api/log", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+  if (beacon) {
+    // text/plain keeps sendBeacon a simple request (a JSON type can throw in some browsers); the server parses the body either way
+    while (buf.length) {
+      const body = JSON.stringify({ sid, events: buf.splice(0, 100) });
+      if (!(navigator.sendBeacon && navigator.sendBeacon("/api/log", new Blob([body], { type: "text/plain" })))) break;
+    }
+    return;
+  }
+  if (sending) return;
+  sending = true;
+  const batch = buf.splice(0, 100);
+  try {
+    const r = await fetch("/api/log", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sid, events: batch }), keepalive: true });
+    if (r.status === 429 || r.status >= 500) buf.unshift(...batch);       // keep them and retry on the next tick
+  } catch {
+    buf.unshift(...batch);
+  } finally {
+    if (buf.length > 1000) buf.splice(0, buf.length - 1000);              // never grow without bound
+    sending = false;
+  }
 }
 setInterval(flush, 4000);
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(true); });
@@ -126,7 +144,12 @@ engine.onmessage = ({ data }) => {
     if (q.value) ask();
     return;
   }
-  if (data.type === "error") { console.warn(data.msg); log("error", { text: String(data.msg).slice(0, 300) }); return; }
+  if (data.type === "error") {
+    console.warn(data.msg);
+    log("error", { text: String(data.msg).slice(0, 300) });
+    if (!ready) q.placeholder = "Search is unavailable right now. Try reloading.";
+    return;
+  }
   log("type", pack(data));                       // every retrieval is saved, even repeats
   if (data.text !== q.value) return;             // stale for display
   last = data;
@@ -165,7 +188,7 @@ function render(d) {
 function ask() {
   ty.textContent = q.value;
   gh.textContent = "";
-  if (!ready) return;
+  if (!ready) { log("type", { text: q.value, found: false }); return; }
   engine.postMessage({ id: ++reqId, text: q.value });
 }
 let lastWords = 0;
