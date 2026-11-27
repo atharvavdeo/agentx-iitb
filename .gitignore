@@ -7,3 +7,4 @@ gen_cache/
 .env
 .wrangler/
 media/
+CLEANUP.md
