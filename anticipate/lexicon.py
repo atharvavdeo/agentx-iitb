@@ -67,7 +67,8 @@ EXTRA_CATEGORY = {
     "hoodies": ["pullover", "pullovers", "zip hoodie", "zip-up hoodie", "zip-through hoodie", "hooded pullover"],
     "t-shirts": ["polo", "polos", "polo tee", "polo t-shirt", "polo shirt", "crewneck", "crew neck",
                  "round neck tee", "round neck t-shirt", "half sleeve tee", "half sleeve t-shirt",
-                 "half-sleeve tee", "graphic tee", "tank top", "vest tee"],
+                 "half-sleeve tee", "graphic tee", "tank top", "vest tee", "jersey", "jerseys", "sports jersey",
+                 "football jersey", "cricket jersey"],
     "shirts": ["oxford shirt", "linen shirt", "full sleeve shirt", "dress shirt"],
     "track pants": ["trackers", "tracker pants", "tracks", "track bottoms", "tracksuit bottoms", "track suit pants", "athleisure pants"],
     "jeans": ["skinny jeans", "slim jeans", "straight jeans"],
@@ -76,12 +77,16 @@ EXTRA_CATEGORY = {
     "kurtas": ["ethnic top", "ethnic kurta", "kurta top", "anarkali"],
     "backpacks": ["daypack", "haversack", "knapsack", "travel bag", "laptop backpack"],
     "caps": ["snapback", "trucker cap", "trucker hat", "dad cap", "dad hat"],
-    "headphones": ["earbuds", "headphone set", "wireless headphones"],
+    "headphones": ["earbuds", "headphone set", "wireless headphones", "neckband", "neckbands", "tws", "earpods",
+                   "in-ear", "in ear"],
     "watches": ["analog watch", "smartwatch", "chronograph", "timepieces"],
     "wallets": ["batua", "billfold", "money purse", "card wallet"],
 }
+EXTRA_CATEGORY[("running shoes", "sneakers")] = ["football shoes", "cricket shoes", "badminton shoes", "tennis shoes",
+                                                 "sports footwear", "sport footwear"]
+EXTRA_CATEGORY[("jeans", "track pants")] = ["trousers", "trouser", "pants"]
 for _k, _v in EXTRA_CATEGORY.items():
-    CATEGORY_PHRASES[_k] = CATEGORY_PHRASES[_k] + _v
+    CATEGORY_PHRASES[_k] = CATEGORY_PHRASES.get(_k, []) + _v
 
 EXTRA_COLOUR = {
     "navy": ["midnight blue", "navyblue", "navy-blue", "dark navy", "ink blue", "deep blue", "midnight"],
