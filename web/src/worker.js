@@ -2,6 +2,7 @@
 //
 //   POST /api/log         search events from the page (same origin only)
 //   POST /api/contribute  example searches written by a visitor's own AI, scrubbed before storage
+//   POST /api/removal     a visitor asks us to delete something they typed (same origin only)
 //
 // There is no read endpoint. The data can only be read by the Cloudflare account owner (wrangler d1).
 // IP addresses are used in memory as a rate-limit key and are never stored.
@@ -115,6 +116,20 @@ async function handleContribute(req, env, url) {
   return json({ ok: true, saved: rows.length, rejected }, 200, CORS);
 }
 
+async function handleRemoval(req, env, url) {
+  if (!sameOrigin(req, url)) return json({ ok: false, error: "forbidden" }, 403);
+  const ip = req.headers.get("cf-connecting-ip") || "local";
+  if (await limited(env.RL_CONTRIB, ip)) return json({ ok: false, error: "too many requests, try again in a minute" }, 429);
+  const body = await readJson(req);
+  const text = typeof body?.text === "string" ? body.text.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 500) : "";
+  const when = typeof body?.when === "string" ? body.when.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 80) : "";
+  const contact = typeof body?.contact === "string" ? body.contact.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 120) : "";
+  if (text.length < 2) return json({ ok: false, error: "tell us the text you typed" }, 400);
+  await env.DB.prepare("INSERT INTO removal_requests (ts, text, when_hint, contact, status) VALUES (?1, ?2, ?3, ?4, 'open')")
+    .bind(new Date().toISOString(), text, when || null, contact || null).run();
+  return json({ ok: true });
+}
+
 const CORS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "POST, OPTIONS",
@@ -134,6 +149,10 @@ export default {
         if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
         if (req.method !== "POST") return json({ ok: false, error: "POST JSON here. See the prompt on the home page." }, 405, { ...CORS, allow: "POST" });
         return await handleContribute(req, env, url);
+      }
+      if (url.pathname === "/api/removal") {
+        if (req.method !== "POST") return json({ ok: false, error: "method not allowed" }, 405, { allow: "POST" });
+        return await handleRemoval(req, env, url);
       }
       if (url.pathname.startsWith("/api/")) return new Response("not found", { status: 404 });
     } catch (e) {

@@ -260,6 +260,7 @@ function openModal(tpl, msg) {
   modalBody.append($(tpl).content.cloneNode(true));
   modalBody.scrollTop = 0;
   if (tpl === "tplPaste") wirePaste(msg);
+  if (tpl === "tplPrivacy") wireRemoval();
   const pp = $("pastePrivacy");
   if (pp) pp.onclick = () => openModal("tplPrivacy");
   scrim.classList.add("show"); modal.classList.add("show");
@@ -315,6 +316,26 @@ function wirePaste(msg) {
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.ok) { status.textContent = `Saved ${d.saved} line${d.saved === 1 ? "" : "s"}${d.rejected ? `, skipped ${d.rejected}` : ""}. Thank you!`; box.value = ""; }
       else status.textContent = d.error ? `Not saved: ${d.error}` : "Not saved. Try again in a minute.";
+    } catch { status.textContent = "Couldn’t reach the server. Try again."; }
+    send.disabled = false;
+  };
+}
+
+function wireRemoval() {
+  const send = $("rmSend"), status = $("rmStatus");
+  if (!send) return;
+  send.onclick = async () => {
+    const text = $("rmText").value.trim();
+    if (text.length < 2) { status.textContent = "Add the text you typed first."; return; }
+    send.disabled = true; status.textContent = "Sending…";
+    try {
+      const r = await fetch("/api/removal", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text, when: $("rmWhen").value, contact: $("rmContact").value }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.ok) {
+        status.textContent = "Got it. We’ll delete every matching entry.";
+        $("rmText").value = ""; $("rmWhen").value = ""; $("rmContact").value = "";
+      } else status.textContent = d.error ? `Not sent: ${d.error}` : "Not sent. Try again in a minute.";
     } catch { status.textContent = "Couldn’t reach the server. Try again."; }
     send.disabled = false;
   };

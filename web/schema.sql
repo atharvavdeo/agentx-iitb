@@ -34,3 +34,13 @@ CREATE TABLE IF NOT EXISTS contributions (
 );
 CREATE INDEX IF NOT EXISTS idx_contrib_batch ON contributions(batch);
 CREATE INDEX IF NOT EXISTS idx_contrib_ts ON contributions(ts);
+
+-- visitors asking us to delete something they typed; contact is optional and only used to reply
+CREATE TABLE IF NOT EXISTS removal_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT NOT NULL,
+  text TEXT NOT NULL,        -- what they typed (to find and delete)
+  when_hint TEXT,            -- roughly when
+  contact TEXT,              -- optional, deleted once the request is handled
+  status TEXT NOT NULL DEFAULT 'open'
+);

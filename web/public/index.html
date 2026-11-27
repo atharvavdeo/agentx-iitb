@@ -146,6 +146,9 @@ a:focus-visible,button:focus-visible,.logo:focus-visible{outline:2px solid var(-
 .btn{height:44px;padding:0 20px;border-radius:99px;background:var(--cream);color:#151510;font-weight:600;font-size:14px}
 .btn:disabled{opacity:.5;cursor:default}
 .status{font-size:14px;opacity:.85}
+.fld{flex:1 1 200px;height:44px;padding:0 14px;border-radius:12px;font:14px Manrope,system-ui,sans-serif;color:var(--cream);background:rgba(0,0,0,.35);border:1px solid rgba(245,239,226,.22);outline:0}
+.fld:focus{border-color:rgba(245,239,226,.5)}
+.fld::placeholder,.modal textarea::placeholder{color:rgba(245,239,226,.45)}
 
 @media (max-width:820px){
   :root{--u:1px;--fw:calc(100vw - 32px)}
@@ -227,12 +230,17 @@ a:focus-visible,button:focus-visible,.logo:focus-visible{outline:2px solid var(-
 <p>Whatever comes back, from your AI directly or pasted here, is checked before it is stored. Any line with an email, link, phone-like or ID-like number, address words, or unusual characters is thrown away, not cleaned up and kept. We keep only the line itself, the labels your AI gave it, and your country.</p>
 <h3>How it’s used</h3>
 <ul><li>To find words and spellings our search doesn’t understand yet, and teach it.</li>
-<li>To publish an open dataset of Indian shopping search text, under a CC BY 4.0 licence. Before release, every row is checked again for anything personal, and anything doubtful is removed.</li></ul>
+<li>To publish an open dataset of Indian shopping search text, under a CC BY 4.0 licence. Before release, every row is checked again for anything personal, and anything doubtful is removed. Removal requests are never published.</li></ul>
 <h3>Who else is involved</h3>
 <p>The site runs on Cloudflare, and the data is stored in a Cloudflare D1 database that only the project team can read. Page files load from jsDelivr, and fonts from Google Fonts. Like any website request, those services see your IP address when your browser fetches files from them. The search itself runs entirely in your browser.</p>
 <h3>Your choices</h3>
 <ul><li>Don’t type anything personal into the box: no names, numbers or addresses.</li>
-<li>If you typed something you want removed, open an issue on the project’s GitHub with the exact text and roughly when you typed it, and we’ll delete it.</li></ul>
+<li>Typed something you want removed? Send the form below and we’ll delete every matching entry.</li></ul>
+<h3>Ask us to delete something</h3>
+<p>Give the exact text you typed and roughly when. Leave a way to reach you only if you want a reply; it is deleted once we’ve handled the request.</p>
+<textarea id="rmText" maxlength="500" style="height:90px" placeholder="The text you typed, e.g. kaala hoodie medium"></textarea>
+<div class="row" style="margin-top:12px"><input id="rmWhen" class="fld" maxlength="80" placeholder="Roughly when, e.g. 28 Nov evening"><input id="rmContact" class="fld" maxlength="120" placeholder="Email or phone, optional"></div>
+<div class="row"><button class="btn" id="rmSend" type="button">Send request</button><span class="status" id="rmStatus" role="status"></span></div>
 <p style="opacity:.6;margin-top:22px">Last updated 27 November 2026.</p></template>
 <template id="tplPaste"><h2 id="modalTitle">Paste your AI’s answer</h2>
 <p class="lead">If your AI couldn’t send it to us itself, paste what it wrote below: the JSON, or just one search per line.</p>
