@@ -1,0 +1,16 @@
+set                                    n     acc  wrong  score
+dev                                  300   1.000      3   48.8
+mercury_holdout                     1873   0.955     51   50.1
+shelfsense_holdout                   600   0.983      9   44.5
+shelfsense_novel_words               300   0.930      4   44.1
+shelfsense_stress                    600   0.993      5   45.8
+holdout_anumaan_stress               600   0.998      4   48.0
+holdout_anumaan_stress2              600   0.997      1   48.2
+rupa_stress                          300   1.000      6   47.8
+vedlad_stress_paraphrase             300   1.000      4   47.9
+vedlad_stress_unknown                300   0.657      3   29.0
+typo_dev                             300   0.940      4   45.2
+typo_holdout                         600   0.932      8   43.8
+hinglish                              80   1.000      6   46.2
+synth                               1000   0.997     18   43.9
+synth_novel                          500   1.000      9   43.6

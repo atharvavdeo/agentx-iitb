@@ -88,6 +88,27 @@ EXTRA_CATEGORY[("jeans", "track pants")] = ["trousers", "trouser", "pants"]
 for _k, _v in EXTRA_CATEGORY.items():
     CATEGORY_PHRASES[_k] = CATEGORY_PHRASES.get(_k, []) + _v
 
+
+def _open_vocab():
+    """Close substitutes for catalogue products from the offline open-vocabulary map (tools/open_vocab.py).
+    Only high-confidence entries (a name, style or slang for the product) are used; a missing file is fine."""
+    import json
+    import os
+    from pathlib import Path
+    if os.environ.get("AGENT_OPEN_VOCAB", "1") == "0":
+        return
+    try:
+        data = json.loads((Path(__file__).resolve().parent / "openvocab.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    taken = {w for v in CATEGORY_PHRASES.values() for w in v}
+    for term, (cat, _p) in data.get("near", {}).items():
+        if cat in CATEGORY_PHRASES and term not in taken:
+            CATEGORY_PHRASES[cat].append(term)
+
+
+_open_vocab()
+
 EXTRA_COLOUR = {
     "navy": ["midnight blue", "navyblue", "navy-blue", "dark navy", "ink blue", "deep blue", "midnight"],
     "olive": ["military green", "khaki green", "olive-green", "moss green"],
