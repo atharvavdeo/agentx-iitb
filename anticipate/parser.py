@@ -211,8 +211,11 @@ class Lexicon:
                     self.pack_words |= {w for x in ws for w in x.split()}
             self.pack_words |= set(pk["numbers"]) | {w for c in pk["correction"] + pk["late"] for w in c.split()}
         self.pack_words -= STOP | BASE_WORDS
-        self.canon_index = {k: next(iter(v)) for k, v in index.items() if len(v) == 1 or
-                            len({self._slot_of(x) for x in v}) == 1}
+        # several sound-alike words with one meaning: pick the same one every run (set order varies with the hash
+        # seed). Prefer a word used inside longer phrases ("blue" so that "navy blue" still forms), then the longest.
+        in_phrase = {x for _, table in self.tables for p, _ in table if len(p) > 1 for x in p}
+        self.canon_index = {k: min(v, key=lambda x: (x not in in_phrase, -len(x), x)) for k, v in index.items()
+                            if len(v) == 1 or len({self._slot_of(x) for x in v}) == 1}
         self.known_words |= set(REGIONAL_MARKERS)
         self._build_corrector()
         for _, table in self.tables:           # build the first-word phrase indexes now, not on word one
