@@ -6,3 +6,4 @@ __pycache__/
 gen_cache/
 .env
 .wrangler/
+media/
