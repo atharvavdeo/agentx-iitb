@@ -9,6 +9,22 @@ from search import load_catalogue, search   # noqa: E402
 import agent as agent_mod                    # noqa: E402
 
 CAT = {p["product_id"]: p for p in load_catalogue()}
+try:
+    OV = json.load(open("/app/anticipate/openvocab.json", encoding="utf-8"))
+except (OSError, ValueError):
+    OV = {"close": {}, "elsewhere": {}, "brands": {}}
+
+
+def open_vocab(words):
+    """Longest phrase (up to 3 words) the open-vocabulary map knows: (start, length, kind, info) or None."""
+    low = [w.lower().strip(",.?!") for w in words]
+    for n in (3, 2, 1):
+        for i in range(len(low) - n + 1):
+            ph = " ".join(low[i:i + n])
+            for kind in ("close", "brands", "elsewhere"):
+                if ph in OV.get(kind, {}):
+                    return i, n, kind, OV[kind][ph]
+    return None
 
 
 class Tools:
@@ -89,13 +105,33 @@ def live(text):
             size = ("UK " + size) if int(size) < 20 else (size + " waist")
         sugg = {"id": p["product_id"], "title": p["title"], "price": p["price"], "size": size,
                 "brand": p["brand"], "colour": p["colour"], "category": p["category"]}
+    note = None
+    hit = open_vocab(use) if not sugg and use else None
+    if hit:
+        i, n, kind, info = hit
+        said = " ".join(use[i:i + n]).strip(",.?!")
+        cat = info[0] if kind == "close" else (info["c"][0] if kind == "brands" and info.get("c") else None)
+        if cat:
+            # swap the word for the nearest product type and keep every other filter the shopper gave
+            res2 = run(use[:i] + cat.split() + use[i + n:])
+            p2 = CAT.get(res2[0])
+            if p2:
+                size = p2["size"]
+                if size and size.isdigit():
+                    size = ("UK " + size) if int(size) < 20 else (size + " waist")
+                sugg = {"id": p2["product_id"], "title": p2["title"], "price": p2["price"], "size": size,
+                        "brand": p2["brand"], "colour": p2["colour"], "category": p2["category"]}
+                note = f"Closest we have to {said}" if kind == "close" else f"We don't stock {said}; here are {cat}"
+        if not sugg:
+            real = info if kind == "elsewhere" else (info.get("r") if isinstance(info, dict) else "")
+            note = f"We don't sell {real or said} here yet. Noted, thanks."
     unknown = []
     if not sugg and use and AG.decoder:
         try:
             unknown = [t for _, t in AG.decoder.unknown_tokens(use)]
         except Exception:                     # noqa: BLE001
             unknown = []
-    return json.dumps({"ghost": ghost, "s": sugg, "unknown": unknown, "locked": bool(commit_id and commit_id == final_id),
+    return json.dumps({"ghost": ghost, "s": sugg, "note": note, "unknown": unknown, "locked": bool(commit_id and commit_id == final_id),
                        "at": commit_at, "n": len(use), "ms": round(ms, 3),
                        "word_ms": round(max(per), 4) if per else 0,
                        "mean_ms": round(sum(per) / len(per), 4) if per else 0}, ensure_ascii=False)

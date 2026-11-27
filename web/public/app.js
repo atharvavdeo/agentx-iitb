@@ -137,7 +137,7 @@ const ty = document.querySelector(".mirror .ty"), gh = document.querySelector(".
 const engine = new Worker("engine.js");
 let ready = false, reqId = 0, last = null, pendingSubmit = false;
 const pack = d => ({ text: d.text, ghost: d.ghost || "", pid: d.s ? d.s.id : null, title: d.s ? d.s.title : null,
-                     locked: !!d.locked, at: d.at, n: d.n, ms: d.ms, found: !!d.s, unknown: d.unknown || [] });
+                     locked: !!d.locked, at: d.at, n: d.n, ms: d.ms, found: !!d.s, unknown: (d.unknown && d.unknown.length) ? d.unknown : (d.note ? [d.note] : []) });
 engine.onmessage = ({ data }) => {
   if (data.type === "ready") {
     ready = true;
@@ -172,9 +172,13 @@ function render(d) {
   ty.textContent = q.value;
   gh.textContent = atEnd && d.ghost ? d.ghost : "";
   if (d.s) {
-    setSugg(d.locked ? "lock" : "", `<span class="dot"></span><span class="t"></span><span class="m"></span>`);
+    setSugg(d.locked ? "lock" : (d.note ? "near" : ""), `<span class="dot"></span><span class="n"></span><span class="t"></span><span class="m"></span>`);
+    sugg.querySelector(".n").textContent = d.note ? d.note + " ·" : "";
     sugg.querySelector(".t").textContent = d.s.title;
     sugg.querySelector(".m").textContent = [d.s.size, inr(d.s.price)].filter(Boolean).join(" · ");
+  } else if (q.value.trim() && d.note) {
+    setSugg("miss", `<span class="dot"></span><span class="t"></span>`);
+    sugg.querySelector(".t").textContent = d.note;
   } else if (q.value.trim() && d.unknown && d.unknown.length) {
     setSugg("miss", `<span class="dot"></span><span class="t">Not in this store yet. Noted, thanks.</span>`);
   } else if (q.value.trim()) {
