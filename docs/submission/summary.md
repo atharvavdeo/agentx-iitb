@@ -12,7 +12,7 @@ Real requests are messy. People write *kaala hoodie medium under 1500*, *blu jen
 
 Each word goes through the same four steps, shown in the diagram at the end of this document.
 
-**Normalise.** Words in Devanagari, Bengali, Gujarati, Gurmukhi, Tamil, Telugu or Kannada script are turned into Latin letters with one shared table, because the seven scripts share the same underlying layout. Units and glued words are separated ("6inch", "uk9"). Every remaining word is looked up in a spelling index of 132,000 variants, built offline, which maps typos, phonetic spellings and slang to the words the catalogue uses. What the index does not know is repaired by edit distance, with guards that stop ordinary words being turned into products.
+**Normalise.** Words in Devanagari, Bengali, Gujarati, Gurmukhi, Tamil, Telugu or Kannada script are turned into Latin letters with one shared table, because the seven scripts share the same underlying layout. Units and glued words are separated ("6inch", "uk9"). Every remaining word is looked up in a spelling index of 132,000 variants, built offline, which maps typos, phonetic spellings and slang to the words the catalogue uses. What the index does not know is repaired by edit distance, with guards that stop ordinary words being turned into products. A separate open-vocabulary map, also built offline, covers words the catalogue never uses: *crocs* and *kolhapuri* are read as sandals, *apple watch* as a watch, *anorak* as a jacket.
 
 **Read the request.** An incremental parser tracks five filters: product type, colour, size, brand and maximum price. It keeps the latest mention of each, so "blue, no wait, black" simply ends with black. It understands negation, numbers written as words (including Indian forms such as *saadhe teen hazaar*), and it notes values that are still being said, such as a trailing "size" or "navy…".
 
@@ -42,26 +42,26 @@ A score on 300 requests says little about requests nobody has seen, so most of o
 | Test set | Requests | Accuracy | Score | Baseline |
 |---|---:|---:|---:|---:|
 | Language-model-written held-out | 1,873 | 95.5% | 50.1 | 33.0 |
-| Another team's holdout (scored blind) | 600 | 98.3% | 44.4 | 19.1 |
-| Another team's stress set (scored blind) | 600 | 99.3% | 45.9 | 17.8 |
-| Another team's novel-words set (scored blind) | 300 | 90.7% | 42.9 | 15.7 |
+| Another team's holdout (scored blind) | 600 | 98.3% | 44.5 | 19.1 |
+| Another team's stress set (scored blind) | 600 | 99.3% | 45.8 | 17.8 |
+| Another team's novel-words set (scored blind) | 300 | 93.0% | 44.1 | 15.7 |
 | A fourth team's stress set (scored blind) | 600 | 99.8% | 48.0 | 12.3 |
-| Typo-noised held-out | 600 | 92.5% | 43.4 | 6.5 |
-| Hinglish | 80 | 100% | 46.3 | 22.3 |
+| Typo-noised held-out | 600 | 93.2% | 43.8 | 6.5 |
+| Hinglish | 80 | 100% | 46.2 | 22.3 |
 
-The spelling index and fallback added in the second version raised accuracy on typo-noised requests from 84% to 94% and on the language-model held-out set from 89.6% to 95.5%, without changing the dev score.
+The spelling index and fallback added in the second version raised accuracy on typo-noised requests from 84% to 94% and on the language-model held-out set from 89.6% to 95.5%, without changing the dev score. The open-vocabulary map in version 2.1 then lifted the novel-words set from 90.7% to 93.0%, again with no change on dev.
 
 ## Speed and cost
 
-The second version reads a word in 0.046 ms on average, fourteen times faster than the first, mainly by indexing phrase lookups by their first word, caching the set of still-possible products for each state, and freezing the large lookup tables so the garbage collector leaves them alone. At that speed a million twelve-word requests take about ten minutes of one CPU core. Nothing is sent to a model or a server; the public demo runs the same Python inside the visitor's browser. The only paid input was the one-off build, which used about one million tokens of an external model to propose spellings and write test requests.
+The second version reads a word in 0.046 ms on average, fourteen times faster than the first, mainly by indexing phrase lookups by their first word, caching the set of still-possible products for each state, and freezing the large lookup tables so the garbage collector leaves them alone. At that speed a million twelve-word requests take about ten minutes of one CPU core. Nothing is sent to a model or a server; the public demo runs the same Python inside the visitor's browser. The only paid input was the one-off build, which used about 1.35 million tokens of an external model to propose spellings and write test requests.
 
 ## Robustness
 
-The agent runs on Python 3.9 and 3.13 with the same score, needs only the standard library, and reads no dev or test data at run time. It was fuzzed with 1,535 malformed requests (empty strings, emoji, zero-width characters, a 5,000-character word, 200-word requests, injection-looking text) without a crash, and two runs produce byte-identical logs. If its offline data files are deleted it still runs, at 100% accuracy and a score of 44.6.
+The agent gives identical results under any Python hash seed (one seed-dependent tie-break was found and fixed in version 2.1), runs on Python 3.9 and 3.13 with the same score, needs only the standard library, and reads no dev or test data at run time. It was fuzzed with 1,535 malformed requests (empty strings, emoji, zero-width characters, a 5,000-character word, 200-word requests, injection-looking text) without a crash, If its offline data files are deleted it still runs, at 100% accuracy and a score of 44.6.
 
 ## Live demo and open data
 
-A public page lets anyone type a request and watch the suggestion change as they type. With a clear privacy notice and no accounts or cookies, it stores what people type, anonymously, together with what the agent suggested. A copy-prompt button lets visitors ask their own AI assistant to write invented searches in their typing style. Every contributed line is checked and any line with an email, link, long number or address is discarded. After the hackathon we will release the cleaned search text as an open dataset of Indian shopping search under a CC BY 4.0 licence.
+A public page lets anyone type a request and watch the suggestion change as they type. When someone asks for something the store does not carry, it says so plainly ("We don't sell skincare here yet") or offers the closest product ("Closest we have to pyjama"), using about 4,800 outside product words and brands labelled offline. With a clear privacy notice and no accounts or cookies, it stores what people type, anonymously, together with what the agent suggested. A copy-prompt button lets visitors ask their own AI assistant to write invented searches in their typing style. Every contributed line is checked and any line with an email, link, long number or address is discarded. After the hackathon we will release the cleaned search text as an open dataset of Indian shopping search under a CC BY 4.0 licence.
 
 ## How we got here
 
@@ -78,6 +78,7 @@ The agent was built over two days in two versions, with every change scored on t
 | Spelling index | 132,000 spellings from rule-based error models plus checked model suggestions, with guards against real words. | 48.8 |
 | Fallback and speed | Probabilistic decoder; per-word time cut from 0.66 ms to 0.05 ms; safety net, fuzzing and a blind test on another team's sets. | 48.8, version 2 |
 | Live demo | The same agent in the browser, anonymous logging, AI-prompt contributions and a privacy window. | — |
+| Open vocabulary | A script-built map of about 4,800 outside product words and brands; a hash-seed bug found and fixed on the way. | 48.8, version 2.1 |
 
 Version 2 deliberately left the dev score unchanged and spent its effort on everything around it: unseen-data accuracy rose from 89.6% to 95.5%, typo-noised accuracy by 8 to 13 points, and speed fourteenfold.
 
@@ -88,13 +89,13 @@ Version 2 deliberately left the dev score unchanged and spent its effort on ever
 | Other teams' sets scored | 7 teams, 5 sets scored blind |
 | Languages and scripts covered | 8 languages, 7 scripts |
 | Spellings in the index | 132,419 |
-| External model tokens used (one-off build) | about 1 million |
+| External model tokens used (one-off build) | about 1.35 million |
 | Malformed inputs fuzzed | 1,535 |
 | Mislabelled outside rows found and removed | 47 |
-| Commits to the repository | 40 |
+| Commits to the repository | 44 |
 
 **What we tried and dropped.** A language model as a run-time fallback was rejected because a single call takes over half a second, longer than a whole request should. A learned model for the commit decision lost to the rules under cross-validation. Sound-alike matching on every request caused false matches ("saadhe", meaning "and a half", was misread), so it now runs only on code-mixed requests. Correcting typos in the first letter caused more wrong fixes than right ones, so it is switched off. A rewrite in a faster language was unnecessary once the Python version reached 0.05 ms per word.
 
 ## Limits and next steps
 
-The remaining errors come from corrections that arrive after a confident commit, product words the lexicon has never seen (such as "outerwear" or "tunic"), and typos in the first letter, which we deliberately leave alone because fixing them causes more false matches than it saves. The next steps are to learn new words from the live data, add a light learned model of when corrections tend to follow, and widen the language packs beyond the current eight.
+The remaining errors come from corrections that arrive after a confident commit, loose product descriptions the map does not trust yet (such as "beach footwear" or "zip up"), and typos in the first letter, which we deliberately leave alone because fixing them causes more false matches than it saves. The next steps are to label the gaps visitors hit on the live demo into the open-vocabulary map, add a light learned model of when corrections tend to follow, and widen the language packs beyond the current eight.

@@ -4,7 +4,7 @@ Indian shoppers type the way they speak: Hinglish, romanised Marathi or Tamil, n
 
 ## Cost estimate
 
-It needs no model calls, GPU or server at run time. One word takes 0.046 ms on average (99th percentile 0.31 ms) on a single CPU thread, so a million twelve-word requests take about ten CPU-minutes, a fraction of a cent on any cloud. The public demo runs the same code in the visitor's browser, on Cloudflare's free tier. The one-off build used about one million tokens of an external language model to suggest spellings and write test requests: a few US dollars at most. Calling even a small hosted model on every word for the same million requests would use several billion tokens, costing hundreds to thousands of dollars and adding half a second or more per word.
+It needs no model calls, GPU or server at run time. One word takes 0.046 ms on average (99th percentile 0.31 ms) on a single CPU thread, so a million twelve-word requests take about ten CPU-minutes, a fraction of a cent on any cloud. The public demo runs the same code in the visitor's browser, on Cloudflare's free tier. The one-off build used about 1.35 million tokens of an external language model to suggest spellings and write test requests: a few US dollars at most. Calling even a small hosted model on every word for the same million requests would use several billion tokens, costing hundreds to thousands of dollars and adding half a second or more per word.
 
 ## Innovation
 

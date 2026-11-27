@@ -80,7 +80,7 @@ def architecture():
         ("Word lists", "16 product types, 16 colours, 18 brands, sizes, prices and the phrases people use for corrections and add-ons."),
         ("Eight language packs", "Hindi, Marathi, Gujarati, Punjabi, Bengali, Tamil, Telugu and Kannada words for colours, products and sizes."),
         ("Error models", "Sound swaps, dropped vowels, keyboard slips, swapped or doubled letters and words glued together."),
-        ("Language-model ideas", "Extra spellings and slang proposed by an external model, each one checked before it is kept."),
+        ("Language-model ideas", "Extra spellings, slang and 4,800 outside product words and brands proposed by an external model, each one checked."),
         ("Collision guard", "An English dictionary, common words and a blocked list stop real words being misread."),
     ]
     bw, gap, x0 = 212, 15, 44
@@ -89,7 +89,7 @@ def architecture():
         b.append(box(x, 150, bw, 108))
         b.append(t(x + 14, 174, h, 14, weight=700))
         b.append(para(x + 14, 194, d, 30, 11.5, 15.5))
-    arts = [("Spelling index", "132,000 spellings, each pointing to the catalogue word it means", TEAL),
+    arts = [("Spelling index", "132,000 spellings and 309 outside product words, each pointing to a catalogue word", TEAL),
             ("Ending library", "How real requests finish, used to judge the risk of committing early", LILAC),
             ("Catalogue facts", "Every product's attributes and price, with no product IDs", GOLD)]
     aw = 352
@@ -202,18 +202,18 @@ def hbars(name, title, sub, rows, series, maxv, unit="", w=1000):
 
 def charts():
     hbars("chart_heldout", "Beyond the dev set", "Score on sets we did not tune on, against the kit's baseline",
-          [("Official dev", [20.0, 48.8]), ("Mercury held-out (1,873)", [33.0, 50.1]), ("shelfsense holdout", [19.1, 44.4]),
-           ("shelfsense stress", [17.8, 45.9]), ("shelfsense novel words", [15.7, 42.9]), ("Anumaan stress", [12.3, 48.0]),
-           ("Typo-noised holdout", [6.5, 43.4]), ("Hinglish", [22.3, 46.3])],
+          [("Official dev", [20.0, 48.8]), ("Mercury held-out (1,873)", [33.0, 50.1]), ("shelfsense holdout", [19.1, 44.5]),
+           ("shelfsense stress", [17.8, 45.8]), ("shelfsense novel words", [15.7, 44.1]), ("Anumaan stress", [12.3, 48.0]),
+           ("Typo-noised holdout", [6.5, 43.8]), ("Hinglish", [22.3, 46.2])],
           [("Kit baseline", DIM), ("Anticipate", TEAL)], 60)
     hbars("chart_ablation", "What each idea adds", "Dev score as each component is switched on",
           [("Kit baseline", [20.0]), ("Parser + exact matching", [42.6]), ("+ cheapest-product logic", [42.5]),
            ("+ sentence-structure gate", [49.0]), ("+ ending replay (risk 0.05)", [49.1]), ("Shipped agent", [48.8])],
           [("Score on the 300 dev requests", GOLD)], 60)
-    hbars("chart_v1v2", "Robustness, v1 vs v2", "Accuracy before and after the spelling index and fallback",
-          [("Typo-noised dev", [84.3, 94.0]), ("Typo-noised, heavy", [68.0, 80.7]), ("Typo-noised holdout", [84.2, 92.5]),
-           ("Mercury held-out", [89.6, 95.5]), ("shelfsense novel words", [89.3, 90.7]), ("shelfsense stress", [96.3, 99.3])],
-          [("v1 rules only", LILAC), ("v2 with spelling index", TEAL)], 100, "%")
+    hbars("chart_v1v2", "Robustness, v1 vs now", "Accuracy before and after the spelling index, fallback and open-vocabulary map",
+          [("Typo-noised dev", [84.3, 94.0]), ("Typo-noised, heavy", [68.0, 80.7]), ("Typo-noised holdout", [84.2, 93.2]),
+           ("Mercury held-out", [89.6, 95.5]), ("shelfsense novel words", [89.3, 93.0]), ("shelfsense stress", [96.3, 99.3])],
+          [("v1 rules only", LILAC), ("now (v2.1)", TEAL)], 100, "%")
     hbars("chart_latency", "Speed", "Milliseconds to read one word (dev set, one CPU thread)",
           [("Mean", [0.655, 0.046]), ("99th percentile", [1.5, 0.314])],
           [("v1", ROSE), ("v2 (shipped)", TEAL)], 1.7, " ms")
