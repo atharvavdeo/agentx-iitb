@@ -56,19 +56,32 @@ def live(text):
     ends = text.endswith(" ")
     partial = "" if ends or not words else words[-1]
     t0 = time.perf_counter()
-    # an unfinished last word counts only once it is a whole word we know
-    use = words if (ends or not partial or partial.lower() in KNOWN) else words[:-1]
-    final_id, commit_at, commit_id, slots, per = run(use) if use else (None, None, None, {}, [])
+
+    def attempt(ws):
+        if not ws:
+            return None, None, None, {}, []
+        return run(ws)
+
+    def pick(res):
+        final_id, commit_id, slots = res[0], res[2], res[3]
+        # show a product once we know what kind of thing it is (even if still two kinds), or the brand
+        return bool(final_id and (commit_id or slots.get("category") or slots.get("brand")))
+
+    # try the unfinished last word too (the agent fixes typos like "shos"); fall back to the finished words
+    use = words
+    res = attempt(words)
+    if partial and not pick(res):
+        use = words[:-1]
+        res = attempt(use)
+    final_id, commit_at, commit_id, slots, per = res
     ms = (time.perf_counter() - t0) * 1000
     ghost = ""
-    if partial and len(partial) >= 1:
+    if partial:
         pl = partial.lower()
         hit = next((v for v in VOCAB if v.lower().startswith(pl) and v.lower() != pl), None)
         if hit:
             ghost = hit[len(partial):]
-    cat = slots.get("category")
-    show = final_id and (commit_id or (cat and not isinstance(cat, tuple)))
-    p = CAT.get(final_id) if show else None
+    p = CAT.get(final_id) if pick(res) else None
     sugg = None
     if p:
         size = p["size"]
