@@ -44,9 +44,10 @@ An agent for **AgentX Challenge 1 · Anticipatory Commerce** (Techfest, IIT Bomb
 13. [Live demo and open data](#live-demo-and-open-data)
 14. [Reproduce everything](#reproduce-everything)
 15. [Repository layout](#repository-layout)
-16. [Limits and roadmap](#limits-and-roadmap)
-17. [FAQ](#faq)
-18. [Acknowledgements](#acknowledgements)
+16. [Development log](#development-log)
+17. [Limits and roadmap](#limits-and-roadmap)
+18. [FAQ](#faq)
+19. [Acknowledgements](#acknowledgements)
 
 ---
 
@@ -440,6 +441,40 @@ submission/                 abstract.pdf, summary.pdf
 docs/                       figures and PDF sources
 web/                        the live demo (page, Cloudflare Worker, database schema)
 ```
+
+---
+
+## Development log
+
+Anticipate was built over two days in two versions, with every change scored on the same evaluator. The main steps:
+
+| Step | What we did | Dev score |
+|---|---|---:|
+| Study the kit | Read the evaluator and catalogue closely and found that the target is always the cheapest fitting product. | 20.0 (baseline) |
+| First agent | Incremental parser, catalogue logic, commit only in a closing phrase. | 42.5 |
+| Commit gate | Rules that wait for prices, corrections and unfinished values; tested against a learned logistic model, which lost under cross-validation. | 49.0 |
+| Imagined futures | Library of request endings and a risk margin; search budget control. | 49.1 |
+| Wider language | Negation, Indian number words, units, eight language packs, a seven-script transliterator, code-mixed detection, typo correction. | 48.8, version 1 |
+| Outside testing | Collected seven other teams' test sets, built typo-noised and regional sets, and generated 1,873 held-out requests with an external model. | 48.8 |
+| Spelling index | 132,000 spellings from rule-based error models plus checked model suggestions, with guards against real words. | 48.8 |
+| Fallback and speed | Probabilistic decoder; per-word time cut from 0.66 ms to 0.05 ms; safety net, fuzzing and a blind test on another team's sets. | 48.8, version 2 |
+| Live demo | The same agent in the browser, anonymous logging, AI-prompt contributions and a privacy window. | — |
+
+Version 2 deliberately left the dev score unchanged and spent its effort on everything around it: unseen-data accuracy rose from 89.6% to 95.5%, typo-noised accuracy by 8 to 13 points, and speed fourteenfold.
+
+| In numbers | |
+|---|---:|
+| Test requests run (distinct) | about 9,000 |
+| Test sets | 27 |
+| Other teams' sets scored | 7 teams, 5 sets scored blind |
+| Languages and scripts covered | 8 languages, 7 scripts |
+| Spellings in the index | 132,419 |
+| External model tokens used (one-off build) | about 1 million |
+| Malformed inputs fuzzed | 1,535 |
+| Mislabelled outside rows found and removed | 47 |
+| Commits to the repository | 40 |
+
+**What we tried and dropped.** A language model as a run-time fallback was rejected because a single call takes over half a second, longer than a whole request should. A learned model for the commit decision lost to the rules under cross-validation. Sound-alike matching on every request caused false matches ("saadhe", meaning "and a half", was misread), so it now runs only on code-mixed requests. Correcting typos in the first letter caused more wrong fixes than right ones, so it is switched off. A rewrite in a faster language was unnecessary once the Python version reached 0.05 ms per word.
 
 ---
 
