@@ -1,0 +1,15 @@
+{
+  "name": "anticipate-valley",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "anticipate-logs", "database_id": "967f7375-1ee8-4b4e-ab9c-eefb02da7863" }
+  ],
+  // per-IP limits; the IP is only a key in memory, never stored
+  "ratelimits": [
+    { "name": "RL", "namespace_id": "4711", "simple": { "limit": 60, "period": 60 } },
+    { "name": "RL_CONTRIB", "namespace_id": "4712", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "observability": { "enabled": false }
+}

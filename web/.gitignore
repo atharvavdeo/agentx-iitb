@@ -1,0 +1,4 @@
+.wrangler/
+.dev.vars
+.admin_key
+node_modules/

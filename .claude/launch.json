@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "demo", "runtimeExecutable": "python3", "runtimeArgs": ["demo/server.py"], "port": 8787 }
+    { "name": "demo", "runtimeExecutable": "python3", "runtimeArgs": ["demo/server.py"], "port": 8787 },
+    { "name": "valley", "runtimeExecutable": "sh", "runtimeArgs": ["-c", "cd web && wrangler dev --port 8790 --ip 127.0.0.1"], "port": 8790 }
   ]
 }
