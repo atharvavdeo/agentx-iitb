@@ -51,6 +51,8 @@ try {
   valley = initValley({
     host: root, stations: STATIONS,
     onReady: () => { $("loader").classList.add("gone"); setTimeout(() => { root.classList.add("on"); setTimeout(startGlass, 1500); }, 300); },
+    // the liquid glass re-reads the valley only on frames the valley actually drew
+    onFrame: drew => { if (lg && "_hasDynamic" in lg) lg._hasDynamic = drew; },
     onProgress: (t, ct) => {
       setHeroAway(t > 0.035);
       back.classList.toggle("on", t > 0.08);
@@ -193,6 +195,7 @@ function ask() {
 }
 let lastWords = 0;
 q.addEventListener("input", () => {
+  valley && valley.wake();
   ask();
   const w = q.value.trim().split(/\s+/).filter(Boolean).length;
   if (w !== lastWords && valley) valley.pulse(1);

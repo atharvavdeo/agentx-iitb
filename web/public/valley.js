@@ -142,9 +142,9 @@ void main(){
 };
 
 // ---------------------------------------------------------------------------------- scene
-export function initValley({ host, stations, onReady, onProgress }) {
+export function initValley({ host, stations, onReady, onProgress, onFrame }) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: true });
-  const PR = Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 1.6);
+  const PR = Math.min(devicePixelRatio || 1, MOBILE ? 1.4 : 1.35);   // retina at full density costs ~2x the GPU for little visible gain
   renderer.setPixelRatio(PR);
   renderer.setSize(innerWidth, innerHeight);
   renderer.setClearColor(0x020306, 1);
@@ -284,7 +284,7 @@ export function initValley({ host, stations, onReady, onProgress }) {
   // post
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / (MOBILE ? 2 : 1), innerHeight / (MOBILE ? 2 : 1)), 0.95, 0.55, 0.12);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.95, 0.55, 0.12);   // bloom is a blur: half resolution looks the same
   composer.addPass(bloom);
   const fin = new ShaderPass(FINAL_PASS);
   composer.addPass(fin);
@@ -295,6 +295,12 @@ export function initValley({ host, stations, onReady, onProgress }) {
   const mouse = new THREE.Vector2(0, 0), mouseS = new THREE.Vector2(0, 0);
   addEventListener("wheel", e => { target = THREE.MathUtils.clamp(target + e.deltaY * 0.00022, 0, 1); }, { passive: true });
   let ty = null;
+  // Activity: the scene renders at full rate only while something is happening.
+  let lastInput = performance.now(), lastRender = 0, focused = document.hasFocus();
+  const wake = () => { lastInput = performance.now(); };
+  for (const ev of ["wheel", "touchstart", "touchmove", "pointermove", "pointerdown", "keydown"]) addEventListener(ev, wake, { passive: true });
+  addEventListener("focus", () => { focused = true; wake(); });
+  addEventListener("blur", () => { focused = false; });
   addEventListener("touchstart", e => { ty = e.touches[0].clientY; }, { passive: true });
   addEventListener("touchmove", e => {
     if (ty == null) return;
@@ -326,7 +332,14 @@ export function initValley({ host, stations, onReady, onProgress }) {
   const clock = new THREE.Clock();
   let first = true;
   const look = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), right = new THREE.Vector3();
-  function frame() {
+  function frame(now) {
+    requestAnimationFrame(frame);
+    // full rate while you scroll, move, type or something animates; then 24 fps, 12 fps after 20 s idle, 6 fps unfocused
+    const idle = now - lastInput;
+    const busy = idle < 2500 || Math.abs(target - t) > 0.0008 || pulses.length > 0 || lock > 0.02 || first;
+    const fps = busy ? 0 : !focused ? 6 : idle > 20000 ? 12 : 24;
+    if (fps && now - lastRender < 1000 / fps - 2) { onFrame && onFrame(false); return; }
+    lastRender = now;
     const dt = Math.min(clock.getDelta(), 0.05);
     const time = clock.elapsedTime;
     fu.uTime.value = time;
@@ -361,15 +374,16 @@ export function initValley({ host, stations, onReady, onProgress }) {
     fin.uniforms.uSpeed.value = speed;
     composer.render();
     onProgress && onProgress(t, t * T_END);
+    onFrame && onFrame(true);
     if (first) { first = false; onReady && onReady(); }
-    requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 
   return {
-    pulse,
-    lock() { lock = 1; pulse(2); },
-    goTo(x) { target = x; },
+    pulse(st) { wake(); pulse(st); },
+    lock() { wake(); lock = 1; pulse(2); },
+    goTo(x) { wake(); target = x; },
+    wake,
     get t() { return t; },
   };
 }
