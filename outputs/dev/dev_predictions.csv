@@ -52,7 +52,7 @@ dev-0050,"hey, do you have any red, oops, navy bag pack Carrafel brand",correcti
 dev-0051,"I need dress under 1,500, by Mehrin, in black and make sure it's small for a wedding",late_constraint,17,14,3,P0543,"Mehrin Satin Midi Dress, Black",P0543,True,0,1,0.5059
 dev-0052,"get me tee not more than five hundred, in navy, Northweft brand L size for my brother",,17,16,1,P0290,"Northweft Pocket T-Shirt, Navy",P0290,True,0,1,0.4353
 dev-0053,"Pacevo sneakers in green, size 10 for a wedding",,9,6,3,P0120,"Pacevo Court Sneakers, Green",P0120,True,0,1,0.6
-dev-0054,"hey, do you have any Zentrail black jacket within 3.7k large for office",,13,13,0,P0744,"Zentrail Quilted Jacket, Black",P0744,True,0,1,0.4
+dev-0054,"hey, do you have any Zentrail black jacket within 3.7k large for office",,13,,0,P0744,"Zentrail Quilted Jacket, Black",P0744,True,0,1,0.4
 dev-0055,show me gray rucksack not more than two thousand and make sure it's by Carrafel for my dad,late_constraint,18,15,3,P0922,"Carrafel Daypack 18L Backpack, Grey",P0922,True,0,1,0.5
 dev-0056,"hey, do you have any gray hmm, bag pack. and make sure it's Packwise brand",late_constraint,15,14,1,P0921,"Packwise Anti-Theft 24L Backpack, Grey",P0921,True,0,1,0.44
 dev-0057,"hey, do you have any navy blue tee by Northweft within two thousand five hundred, size XL thanks",,18,18,0,P0251,"Northweft V-Neck T-Shirt, Navy",P0251,True,0,1,0.4
@@ -194,7 +194,7 @@ dev-0192,"hey, do you have any navy t shirt only Pacevo, S size, and within 800 
 dev-0193,ek Carrafel navy blue backpack below 1500 chahiye,code_mixed,8,4,4,P0891,"Carrafel Laptop 25L Backpack, Navy",P0891,True,0,1,0.7
 dev-0194,do you have size 8 blue running sneakers Pacevo brand please,,11,9,2,P0054,"Pacevo Drift Running Shoes, Blue",P0054,True,0,1,0.5091
 dev-0195,"get me beige jacket L size, only Zentrail, within thirty seven hundred as a gift",,15,14,1,P0740,"Zentrail Quilted Jacket, Beige",P0740,True,0,1,0.44
-dev-0196,"show me Urbanyx black hoodie XXL, below two thousand five hundred for office",,13,13,0,P0657,"Urbanyx Oversized Hoodie, Black",P0657,True,0,1,0.4
+dev-0196,"show me Urbanyx black hoodie XXL, below two thousand five hundred for office",,13,,0,P0657,"Urbanyx Oversized Hoodie, Black",P0657,True,0,1,0.4
 dev-0197,"I need size 7 Strydo slides in navy, within Rs. 1500, no, change that to Urbanyx for the gym",correction,19,16,3,P0225,"Urbanyx Strap 2 Sandals, Navy",P0225,True,0,1,0.4947
 dev-0198,"show me extra large yellow dress oh, and by Mehrin please",late_constraint,11,10,1,P0524,"Mehrin Wrap Dress, Yellow",P0524,True,0,1,0.4545
 dev-0199,"bhaiya, dikhao Horavo, matlab Tikkra wrist watch in bhura paanch hazaar tak chahiye please",code_mixed correction,14,9,5,P1042,"Tikkra Dress Watch, Brown",P1042,True,0,1,0.6143
@@ -240,7 +240,7 @@ dev-0238,get me beige Pacevo cap not more than six hundred,,10,5,5,P0948,"Pacevo
 dev-0239,"hi, I want black Urbanyx slides up to 900. and make sure it's size 6",late_constraint,15,15,0,P0167,"Urbanyx Trek 2 Sandals, Black",P0167,True,0,1,0.4
 dev-0240,"can you find me navy blue medium Northweft casual shirt max 1,500 as a gift",,15,10,5,P0340,"Northweft Denim Shirt, Navy",P0340,True,0,1,0.6
 dev-0241,looking for Northweft maroon tshirt M size for under seven hundred,,11,6,5,P0292,"Northweft Pocket T-Shirt, Maroon",P0292,True,0,1,0.6727
-dev-0242,"I'm looking for Strydo track pants max 1k XL, in gray for office",,13,13,0,P0815,"Strydo Lightweight Track Pants, Grey",P0815,True,0,1,0.4
+dev-0242,"I'm looking for Strydo track pants max 1k XL, in gray for office",,13,,0,P0815,"Strydo Lightweight Track Pants, Grey",P0815,True,0,1,0.4
 dev-0243,"I'm looking for uh Urbanyx black jacket extra small, under thirty five hundred. no, change that to S size",correction,19,18,1,P0731,"Urbanyx Puffer Jacket, Black",P0731,True,0,1,0.4316
 dev-0244,"I'd like kurta in blue, size S by Mehrin, budget 1000",,11,,0,P0610,"Mehrin A-Line Kurta, Blue",P0610,True,0,1,0.4
 dev-0245,"ek uh Tanaro casual shirt 2XL below 2000 in navy sorry, matlab only Loomsy chahiye please",code_mixed correction,16,14,2,P0366,"Loomsy Mandarin Collar Shirt, Navy",P0366,True,0,1,0.475
