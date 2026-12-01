@@ -1,0 +1,50 @@
+[
+ {
+  "id": "hook",
+  "title": "Known before it's said",
+  "text": "Nobody shops the way a search box expects. People type, kaala hoodie, medium, under fifteen hundred. They write in Hinglish, in Devanagari, with typos, and they change their minds halfway through a sentence. Anticipate is an agent that listens to a shopping request one word at a time, and names the right product before the shopper has finished.",
+  "dur": 19.63
+ },
+ {
+  "id": "challenge",
+  "title": "The challenge",
+  "text": "The challenge sets a precise test. A catalogue holds one thousand and seventy-four products, and every request arrives word by word. A correct final answer earns zero point four. Answering early earns up to zero point six more. But a single wrong commitment costs a full point. So the problem is not guessing. It is knowing the exact moment when the words still to come can no longer change the answer.",
+  "dur": 22.24
+ },
+ {
+  "id": "parser",
+  "title": "Step one: read it properly",
+  "text": "The first step was to read requests properly. An incremental parser follows five filters: product type, colour, size, brand, and maximum price. It always keeps the latest mention of each one, so when a shopper says, blue, no wait, white, the correction simply replaces what came before. This foundation alone lifted the baseline score from twenty to forty-two.",
+  "dur": 21.47
+ },
+ {
+  "id": "catalogue",
+  "title": "Step two: the catalogue insight",
+  "text": "The breakthrough came from studying the catalogue itself. In this task, the right product is always the cheapest one that matches every filter except price. That means a product can still win only if it is the cheapest among all the products that agree with it on everything not yet said. When exactly one product survives that test, the answer is settled, very often before the budget is even mentioned.",
+  "dur": 20.99
+ },
+ {
+  "id": "gate",
+  "title": "Step three: commit or wait",
+  "text": "Knowing the answer is only half of the problem. The agent must also be confident that no correction is coming. Our commit gate reads the shape of the sentence. It waits while a price is being spoken or a value is unfinished, it trusts a closing phrase, and it replays how real requests tend to end, to decide whether waiting could still pay off. With the gate in place, the agent answers all three hundred development requests correctly, and scores forty-eight point eight.",
+  "dur": 24.97
+ },
+ {
+  "id": "language",
+  "title": "Step four: how India really types",
+  "text": "Shoppers in India do not write textbook English, so the agent had to understand them as they actually type. We built an offline spelling index of one hundred and thirty-two thousand variants, covering typos, phonetic spellings and eight Indian languages, with seven scripts converted through a single shared table. An open-vocabulary map of nearly five thousand outside words and brands handles terms like crocs, or apple watch. All of this is prepared in advance, so at run time, every word is a single lookup.",
+  "dur": 26.66
+ },
+ {
+  "id": "results",
+  "title": "Results on unseen data",
+  "text": "The results hold up on data the agent has never seen. It is right on ninety-five point five percent of one thousand eight hundred and seventy-three unseen requests, and on up to ninety-nine point eight percent of other teams' test sets, scored blind. Each word takes about five hundredths of a millisecond, with no model calls, no GPU, and no server.",
+  "dur": 18.99
+ },
+ {
+  "id": "pipeline",
+  "title": "The whole pipeline, live",
+  "text": "Here is the complete pipeline. Normalise each word, read the request, reason over the catalogue, and then commit, or wait. The same agent runs live in the browser, where anyone can try it, and contribute anonymous typing data towards an open dataset of how India searches. Anticipate does not guess faster. It knows sooner.",
+  "dur": 18.41
+ }
+]

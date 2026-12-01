@@ -1,0 +1,442 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{--bg:#f6f3ec;--ink:#15191c;--mute:#8a8d8f;--teal:#0b9688;--teal2:#c8efe8;--coral:#f0573a;--amber:#efa224;--card:#fff;--line:#e4dfd4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-family:Manrope,sans-serif;color:var(--ink)}
+#bg{position:absolute;inset:0;overflow:hidden}
+.orb{position:absolute;width:1100px;height:1100px;border-radius:50%;left:0;top:0}
+#grid{position:absolute;left:-80px;top:-80px;width:2080px;height:1240px;background-image:radial-gradient(#15191c16 1.7px,transparent 1.8px);background-size:48px 48px}
+.scene{position:absolute;left:0;top:0;width:1920px;height:880px;opacity:0;transform-origin:960px 440px}
+.cam{position:absolute;inset:0;transform-origin:960px 440px}
+.abs{position:absolute}
+.h{opacity:0}
+.chip{position:absolute;left:50%;top:70px;transform:translateX(-50%);font:800 20px Manrope;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);background:#fff;border:1.5px solid var(--teal2);padding:12px 22px;border-radius:40px;white-space:nowrap;box-shadow:0 8px 30px #0b968814}
+.card{background:var(--card);border-radius:28px;box-shadow:0 2px 0 #00000008,0 24px 60px -20px #1f2a2e30;border:1px solid #ece7dc}
+.big{font-family:Antonio,sans-serif;font-weight:600;letter-spacing:-.01em;line-height:.9}
+.center{left:50%;transform:translateX(-50%)}
+/* hook */
+#search{left:410px;top:300px;width:1100px;height:128px;display:flex;align-items:center;padding:0 44px;gap:26px}
+#search svg{flex:none}
+#q{font:700 50px Manrope;white-space:pre;letter-spacing:-.01em}
+#caret{display:inline-block;width:4px;height:56px;background:var(--teal);margin-left:4px;vertical-align:middle;border-radius:2px}
+.fchip{position:absolute;font:700 34px Manrope;background:#fff;border-radius:22px;padding:16px 28px;box-shadow:0 18px 40px -16px #1f2a2e40;border:1px solid #ece7dc;white-space:nowrap}
+#sugg{left:410px;top:460px;width:1100px;height:150px;display:flex;align-items:center;gap:30px;padding:0 40px}
+.thumb{width:96px;height:96px;border-radius:22px;background:linear-gradient(135deg,#1f2629,#3b4a50);flex:none;position:relative;overflow:hidden}
+.thumb::after{content:'';position:absolute;left:24px;top:20px;width:48px;height:58px;border-radius:14px 14px 8px 8px;background:#58686e}
+.pname{font:800 42px Manrope}.pmeta{font:600 26px Manrope;color:var(--mute);margin-top:4px}
+.badge{margin-left:auto;font:800 22px Manrope;letter-spacing:.14em;color:#fff;background:var(--teal);padding:14px 22px;border-radius:16px;white-space:nowrap}
+/* stakes */
+#n1074{top:110px;font-size:300px;width:1000px;text-align:center}
+#n1074lab{top:420px;font:700 40px Manrope;color:var(--mute);width:600px;text-align:center}
+.bar{position:absolute;width:220px;border-radius:24px 24px 6px 6px}
+.blab{position:absolute;width:300px;text-align:center;font:600 30px Manrope;color:var(--mute)}
+.bval{position:absolute;width:300px;text-align:center;font-family:Antonio;font-weight:600;font-size:92px}
+#axis{left:460px;top:520px;width:1000px;height:4px;background:var(--ink);border-radius:2px}
+#q2{top:300px;width:1700px;text-align:center;font:800 118px/1.05 Manrope;letter-spacing:-.03em}
+#q2 b{color:var(--teal)}
+/* parser */
+.slot{position:absolute;top:290px;width:300px;height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.slot .lab{font:800 22px Manrope;letter-spacing:.2em;color:var(--mute)}
+.slot .val{height:84px;display:flex;align-items:center;justify-content:center;position:relative;width:240px}
+.vchip{position:absolute;font:800 40px Manrope;padding:14px 30px;border-radius:20px;white-space:nowrap}
+#meter{left:460px;top:300px;width:1000px}
+#mnum{font-size:240px;text-align:center}
+#mtrack{height:26px;border-radius:13px;background:#e8e2d6;margin-top:30px;overflow:hidden}
+#mfill{height:100%;width:20%;border-radius:13px;background:linear-gradient(90deg,#0b9688,#29c3b2)}
+#mlab{display:flex;justify-content:space-between;font:700 26px Manrope;color:var(--mute);margin-top:16px}
+/* catalogue */
+.tile{position:absolute;width:150px;height:104px;border-radius:20px;background:#fff;border:1px solid #ece7dc;box-shadow:0 10px 24px -14px #1f2a2e40;display:flex;align-items:flex-end;padding:12px 16px;font:800 22px Manrope;color:#5a6064}
+.tile i{position:absolute;left:16px;top:14px;width:34px;height:34px;border-radius:10px}
+#winner{left:560px;top:300px;width:800px;height:200px;display:flex;align-items:center;gap:36px;padding:0 44px}
+#winner .thumb{width:130px;height:130px}
+#budget{left:1180px;top:560px;font:700 32px Manrope;color:var(--mute);background:#fff;border:2px dashed #d6d0c4;padding:14px 26px;border-radius:18px}
+#budget s{color:var(--coral)}
+/* gate */
+#lamp{left:710px;top:170px;width:500px;height:150px;border-radius:80px;display:flex;align-items:center;justify-content:center;font:700 84px Antonio;letter-spacing:.06em;color:#fff;background:var(--amber);box-shadow:0 30px 70px -20px #efa22480}
+#track{left:0;top:450px;width:1920px;height:110px}
+#gline{left:957px;top:400px;width:6px;height:210px;border-radius:3px;background:var(--ink)}
+.tok{position:absolute;top:18px;font:700 44px Manrope;padding:14px 26px;border-radius:18px;background:#fff;border:1px solid #ece7dc;white-space:nowrap;box-shadow:0 12px 30px -16px #1f2a2e40}
+#fut{left:0;top:0;width:1920px;height:880px}
+.flab{position:absolute;font:700 28px Manrope;color:var(--mute);white-space:nowrap}
+#ring{left:660px;top:120px;width:600px;height:600px}
+#ringnum{left:660px;top:330px;width:600px;text-align:center;font-size:150px}
+#ringlab{left:660px;top:520px;width:600px;text-align:center;font:700 30px Manrope;color:var(--mute)}
+#score{left:0;top:110px;width:1920px;text-align:center;font-size:420px;color:var(--ink)}
+#scorelab{left:0;top:540px;width:1920px;text-align:center;font:800 34px Manrope;letter-spacing:.24em;color:var(--teal)}
+/* language */
+#morph{left:510px;top:200px;width:900px;height:200px;display:flex;align-items:center;justify-content:center;gap:40px;font:800 72px Manrope}
+#mfrom{color:var(--coral)}#marrow{color:var(--mute);font-weight:600}#mto{color:var(--teal)}
+#nspell{left:0;top:225px;width:1920px;text-align:center;font-size:240px}
+#nspelllab{left:0;top:500px;width:1920px;text-align:center;font:700 38px Manrope;color:var(--mute)}
+.glyph{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:30px;background:#fff;border:1px solid #ece7dc;display:flex;align-items:center;justify-content:center;font:700 46px sans-serif;box-shadow:0 14px 30px -16px #1f2a2e40}
+.map{position:absolute;left:460px;width:1000px;height:130px;display:flex;align-items:center;justify-content:center;gap:40px;font:800 64px Manrope}
+.map .a{color:var(--ink)}.map .r{color:var(--teal)}
+.arrowsvg{width:120px;height:40px}
+#lookup{left:0;top:690px;width:1920px;text-align:center;font:800 30px Manrope;letter-spacing:.2em;color:var(--teal)}
+/* results */
+#r955{left:300px;top:140px;width:560px;height:560px}
+#r955n{left:300px;top:330px;width:560px;text-align:center;font-size:150px}
+#r955l{left:300px;top:720px;width:560px;text-align:center;font:700 28px Manrope;color:var(--mute)}
+#r998{left:1060px;top:240px;width:560px}
+#r998n{font-size:150px}
+#r998t{height:22px;border-radius:11px;background:#e8e2d6;margin:30px 0 18px;overflow:hidden}
+#r998f{height:100%;width:0;background:linear-gradient(90deg,#0b9688,#29c3b2);border-radius:11px}
+#r998l{font:700 28px Manrope;color:var(--mute)}
+#ms{left:0;top:130px;width:1920px;text-align:center;font-size:300px}
+#ms small{font-size:120px;color:var(--mute)}
+.no{position:absolute;top:560px;font:800 46px Manrope;padding:20px 40px;border-radius:24px;background:#fff;border:1px solid #ece7dc;box-shadow:0 16px 40px -18px #1f2a2e40}
+.no s{text-decoration-color:var(--coral);text-decoration-thickness:6px}
+/* live */
+#win{left:360px;top:70px;width:1200px;height:740px;border-radius:26px;overflow:hidden;background:#0b0f12}
+#winbar{height:56px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 22px;border-bottom:1px solid #ece7dc}
+#winbar i{width:14px;height:14px;border-radius:50%;background:#e2ddd2}
+#url{margin-left:20px;font:600 20px Manrope;color:var(--mute);background:#f3f0ea;padding:8px 18px;border-radius:12px}
+.pnode{position:absolute;left:60px;width:250px;height:84px;border-radius:22px;display:flex;align-items:center;gap:16px;padding:0 22px;font:800 30px Manrope;background:#fff;border:1px solid #ece7dc;box-shadow:0 14px 30px -16px #1f2a2e40}
+.pnode b{width:16px;height:16px;border-radius:50%;background:var(--teal)}
+#outro{left:0;top:230px;width:1920px;text-align:center}
+#omark{font:800 170px Manrope;letter-spacing:-.045em}
+#otag{font:700 52px Manrope;color:var(--teal);margin-top:10px}
+#ourl{font:600 28px Manrope;color:var(--mute);margin-top:40px}
+/* captions */
+#cap{position:absolute;left:0;top:900px;width:1920px;height:120px}
+#capline{position:absolute;left:50%;top:50%;white-space:nowrap;font:800 50px Manrope;letter-spacing:-.01em}
+#capline span{position:relative;z-index:1;display:inline-block;padding:0 10px}
+#pill{position:absolute;z-index:0;top:-8px;height:76px;border-radius:18px;background:var(--ink)}
+</style></head><body>
+<div id="bg"><div class="orb" id="o1"></div><div class="orb" id="o2"></div><div class="orb" id="o3"></div><div id="grid"></div></div>
+
+<div class="scene" id="s_hook"><div class="cam">
+ <div class="card abs" id="search"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#15191c" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span id="q"></span><span id="caret"></span></div>
+ <div class="fchip h" id="c1" style="left:250px;top:560px">हरा कुर्ता L</div>
+ <div class="fchip h" id="c2" style="left:830px;top:600px">blu jens 32</div>
+ <div class="fchip h" id="c3" style="left:1350px;top:560px">kaala hoodie</div>
+ <div class="fchip h" id="c4" style="left:690px;top:720px"><s style="color:#f0573a">red</s> &nbsp;no wait&nbsp; <span style="color:#0b9688">maroon</span></div>
+ <div class="card abs h" id="sugg"><div class="thumb"></div><div><div class="pname">Black Hoodie</div><div class="pmeta">Size M · ₹1,199</div></div><div class="badge">KNOWN EARLY</div></div>
+</div></div>
+
+<div class="scene" id="s_stakes"><div class="cam">
+ <div class="abs big center" id="n1074">0</div><div class="abs center" id="n1074lab">products in the catalogue</div>
+ <div class="abs h" id="axis"></div>
+ <div class="bar h" id="b1" style="left:540px;top:520px;height:0;background:#0b9688"></div>
+ <div class="bar h" id="b2" style="left:850px;top:520px;height:0;background:#29c3b2"></div>
+ <div class="bar h" id="b3" style="left:1160px;top:524px;height:0;background:var(--coral);border-radius:6px 6px 24px 24px"></div>
+ <div class="bval h" id="v1" style="left:500px;color:#0b9688">+0.4</div><div class="blab h" id="l1" style="left:500px;top:540px">right at the end</div>
+ <div class="bval h" id="v2" style="left:810px;color:#1aa999">+0.6</div><div class="blab h" id="l2" style="left:810px;top:540px">for answering early</div>
+ <div class="bval h" id="v3" style="left:1120px;color:var(--coral)">−1.0</div><div class="blab h" id="l3" style="left:1120px;top:470px">one wrong commit</div>
+ <div class="abs center h" id="q2">When is it <b>safe</b><br>to answer?</div>
+</div></div>
+
+<div class="scene" id="s_parser"><div class="cam">
+ <div class="chip">01 · Read it properly</div>
+ <div id="slots"></div>
+ <div class="abs h" id="meter"><div class="big" id="mnum">20</div><div id="mtrack"><div id="mfill"></div></div><div id="mlab"><span>kit baseline 20</span><span>first agent 42</span></div></div>
+</div></div>
+
+<div class="scene" id="s_catalogue"><div class="cam">
+ <div class="chip">02 · The catalogue insight</div>
+ <div id="tiles"></div>
+ <div class="card abs h" id="winner"><div class="thumb"></div><div><div class="pname">Black Hoodie</div><div class="pmeta">cheapest that fits · ₹1,199</div></div></div>
+ <div class="abs h" id="budget">budget: <s>not said yet</s></div>
+</div></div>
+
+<div class="scene" id="s_gate"><div class="cam">
+ <div class="chip">03 · Commit or wait</div>
+ <div class="abs" id="lamp"><span id="lampt">WAIT</span></div>
+ <div class="abs" id="gline"></div>
+ <div class="abs" id="track"></div>
+ <svg class="abs" id="fut" viewBox="0 0 1920 880"></svg>
+ <svg class="abs h" id="ring" viewBox="0 0 600 600"><circle cx="300" cy="300" r="260" fill="none" stroke="#e8e2d6" stroke-width="34"/><circle id="ringc" cx="300" cy="300" r="260" fill="none" stroke="#0b9688" stroke-width="34" stroke-linecap="round" transform="rotate(-90 300 300)" stroke-dasharray="1633.6" stroke-dashoffset="1633.6"/></svg>
+ <div class="abs big h" id="ringnum">0/300</div><div class="abs h" id="ringlab">dev requests right</div>
+ <div class="abs big h" id="score">0.0</div><div class="abs h" id="scorelab">DEV SCORE · BASELINE 20.0</div>
+</div></div>
+
+<div class="scene" id="s_language"><div class="cam">
+ <div class="chip">04 · How India really types</div>
+ <div class="abs" id="morph"><span id="mfrom"></span><span id="marrow">→</span><span id="mto"></span></div>
+ <div class="abs big h" id="nspell">0</div><div class="abs h" id="nspelllab">spellings, built offline</div>
+ <div id="orbit"></div>
+ <div class="map h" id="map1" style="top:250px"><span class="a">Crocs</span><svg class="arrowsvg" viewBox="0 0 120 40"><path d="M4 20h100M90 6l16 14-16 14" fill="none" stroke="#8a8d8f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="r">sandals</span></div>
+ <div class="map h" id="map2" style="top:420px"><span class="a">Apple watch</span><svg class="arrowsvg" viewBox="0 0 120 40"><path d="M4 20h100M90 6l16 14-16 14" fill="none" stroke="#8a8d8f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="r">watch</span></div>
+ <div class="abs h" id="lookup">EVERY WORD · ONE LOOKUP</div>
+</div></div>
+
+<div class="scene" id="s_results"><div class="cam">
+ <div class="chip">Unseen data</div>
+ <svg class="abs h" id="r955" viewBox="0 0 560 560"><circle cx="280" cy="280" r="240" fill="none" stroke="#e8e2d6" stroke-width="30"/><circle id="r955c" cx="280" cy="280" r="240" fill="none" stroke="#0b9688" stroke-width="30" stroke-linecap="round" transform="rotate(-90 280 280)" stroke-dasharray="1508" stroke-dashoffset="1508"/></svg>
+ <div class="abs big h" id="r955n">0%</div><div class="abs h" id="r955l">of 1,873 unseen requests</div>
+ <div class="abs h" id="r998"><div class="big" id="r998n">0%</div><div id="r998t"><div id="r998f"></div></div><div id="r998l">other teams' test sets, scored blind</div></div>
+ <div class="abs big h" id="ms">0.05<small> ms / word</small></div>
+ <div class="no h" id="no1" style="left:420px"><s>model</s></div>
+ <div class="no h" id="no2" style="left:830px"><s>GPU</s></div>
+ <div class="no h" id="no3" style="left:1190px"><s>server</s></div>
+</div></div>
+
+<div class="scene" id="s_live"><div class="cam">
+ <div class="card abs h" id="win"><div id="winbar"><i></i><i></i><i></i><span id="url">anticipate-valley.courtvision-si.workers.dev</span></div></div>
+ <div class="pnode h" id="pn1" style="top:190px"><b></b>Normalise</div>
+ <div class="pnode h" id="pn2" style="top:320px"><b></b>Read</div>
+ <div class="pnode h" id="pn3" style="top:450px"><b></b>Reason</div>
+ <div class="pnode h" id="pn4" style="top:580px"><b></b>Commit</div>
+ <div class="abs h" id="outro"><div id="omark">Anticipate</div><div id="otag">It doesn't guess faster. It knows sooner.</div><div id="ourl">anticipate-valley.courtvision-si.workers.dev</div></div>
+</div></div>
+
+<div id="cap"><div id="capline"><div id="pill"></div></div></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const TIMING = window.__TIMING__, GAP = 0.32, LEAD = 0.7;
+const S = {}; let acc = LEAD;
+TIMING.forEach(s => { s.t0 = acc; S[s.id] = s; acc += s.dur + GAP; });
+const T = acc + 0.9;
+const norm = w => w.toLowerCase().replace(/[^a-z0-9]/g, '');
+function W(id, key, n = 1, end = false) { let c = 0; for (const w of S[id].words) if (norm(w.w).startsWith(key) && ++c === n) return S[id].t0 + (end ? w.e : w.s); throw new Error(id + ':' + key); }
+const SFX = []; const sfx = (name, t, g = .5) => SFX.push({ name, t: +t.toFixed(3), g });
+window.__VOICE__ = TIMING.map(s => ({ id: s.id, t: s.t0 }));
+const tl = gsap.timeline({ paused: true });
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), eo = x => 1 - Math.pow(1 - x, 3), lerp = (a, b, k) => a + (b - a) * k;
+
+/* scene in / out + camera push */
+const ids = TIMING.map(s => s.id);
+ids.forEach((id, i) => {
+  const el = $('#s_' + id), s = S[id], nxt = S[ids[i + 1]];
+  gsap.set(el, { y: 70, scale: .96 });
+  tl.to(el, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'expo.out' }, Math.max(0, s.t0 - .35));
+  const end = nxt ? nxt.t0 : T;
+  tl.fromTo(el.querySelector('.cam'), { scale: 1 }, { scale: 1.045, ease: 'none', duration: end - s.t0 + .4, immediateRender: false }, s.t0 - .35);
+  if (nxt) { tl.to(el, { opacity: 0, y: -80, scale: 1.03, duration: .45, ease: 'power2.in' }, nxt.t0 - .5); sfx(i % 2 ? 'whoosh' : 'whoosh2', nxt.t0 - .5, .55); }
+});
+const pop = (sel, t, from = { y: 30, scale: .85 }, g = .45, snd = 'pop') => { gsap.set(sel, from); tl.to(sel, { opacity: 1, y: 0, x: 0, scale: 1, rotate: 0, duration: .6, ease: 'back.out(1.8)' }, t); if (snd) sfx(snd, t, g); };
+const out = (sel, t, to = { opacity: 0, scale: .9, y: -20 }, d = .4) => tl.to(sel, { ...to, duration: d, ease: 'power2.in' }, t);
+
+/* per-frame state (typing, counters, morphs) */
+const COUNTERS = [], TYPED = [], MORPHS = [];
+const counter = (el, a, b, t1, t2, fmt) => COUNTERS.push({ el: $(el), a, b, t1, t2, fmt });
+
+/* ---------- 1 hook ---------- */
+{
+  const s = 'hook';
+  gsap.set('#search', { y: 40, scale: .94, opacity: 0 });
+  tl.to('#search', { opacity: 1, y: 0, scale: 1, duration: .8, ease: 'expo.out' }, S.hook.t0 + .1); sfx('swish', S.hook.t0 + .1, .5);
+  const segs = [['kaala ', W(s, 'kaala'), W(s, 'kaala', 1, true)], ['hoodie, ', W(s, 'hoodie'), W(s, 'hoodie', 1, true)], ['medium, ', W(s, 'medium'), W(s, 'medium', 1, true)],
+                ['under ', W(s, 'under'), W(s, 'under', 1, true)], ['₹1500', W(s, 'fifteen'), W(s, 'hundred', 1, true)]];
+  let pre = '';
+  segs.forEach(([txt, a, b]) => { TYPED.push({ pre, txt, a, b: Math.max(a + .15, b) }); for (let k = 0; k < txt.length; k += 2) sfx('key', a + (b - a) * k / txt.length, .22); pre += txt; });
+  const ty = W(s, 'typos');
+  TYPED.push({ pre: '', txt: '', a: ty, b: ty, fixed: 'kaala hoodi, medum, undr ₹1500' });
+  tl.to('#search', { x: 14, duration: .05, yoyo: true, repeat: 5, ease: 'none' }, ty); sfx('glitch', ty, .5);
+  tl.to('#search', { y: -110, duration: .7, ease: 'expo.inOut' }, W(s, 'in') - .1);
+  pop('#c1', W(s, 'hinglish'), { y: 40, scale: .7, rotate: -6 }); pop('#c2', W(s, 'hinglish') + .14, { y: 40, scale: .7, rotate: 5 }); pop('#c3', W(s, 'hinglish') + .28, { y: 40, scale: .7, rotate: -4 });
+  pop('#c4', W(s, 'change'), { y: 40, scale: .7 });
+  const an = W(s, 'anticipate');
+  out('#c1,#c2,#c3,#c4', an - .1, { opacity: 0, scale: .6, y: 40 }, .35);
+  TYPED.push({ pre: '', txt: '', a: an, b: an, fixed: 'kaala hoodie, medium' });
+  gsap.set('#sugg', { y: -10, scale: .9 }); tl.to('#sugg', { opacity: 1, y: -110, scale: 1, duration: .7, ease: 'back.out(1.6)' }, W(s, 'names')); sfx('lock', W(s, 'names'), .6);
+  sfx('success', W(s, 'product') , .35);
+}
+/* ---------- 2 stakes ---------- */
+{
+  const s = 'stakes';
+  counter('#n1074', 0, 1074, W(s, 'one'), W(s, 'products', 1, true), v => Math.round(v).toLocaleString('en-IN'));
+  for (let k = 0; k < 8; k++) sfx('tick', W(s, 'one') + k * (W(s, 'products', 1, true) - W(s, 'one')) / 8, .35);
+  const r = W(s, 'right');
+  tl.to('#n1074', { y: -40, scale: .38, duration: .7, ease: 'expo.inOut' }, r - .2); tl.to('#n1074lab', { opacity: 0, duration: .3 }, r - .2);
+  pop('#axis', r - .1, { scaleX: 0 }, .3, 'swish');
+  const p4 = W(s, 'four'), p6 = W(s, 'six'), co = W(s, 'costs');
+  tl.to('#b1', { opacity: 1, height: 160, top: 360, duration: .6, ease: 'back.out(1.4)' }, p4 - .2); pop('#v1', p4 - .05, { y: 20, scale: .6 }, .2, 'blip'); gsap.set('#v1', { top: 250 }); pop('#l1', p4, { y: 10 }, 0, null);
+  tl.to('#b2', { opacity: 1, height: 240, top: 280, duration: .6, ease: 'back.out(1.4)' }, p6 - .2); pop('#v2', p6 - .05, { y: 20, scale: .6 }, .2, 'blip'); gsap.set('#v2', { top: 170 }); pop('#l2', p6, { y: 10 }, 0, null);
+  tl.to('#b3', { opacity: 1, height: 210, duration: .35, ease: 'power4.in' }, co - .25); gsap.set('#v3', { top: 745 }); pop('#v3', co + .05, { y: -20, scale: 1.3 }, .7, 'impact'); pop('#l3', co + .1, { y: 10 }, 0, null);
+  gsap.set('#l3', { top: 470 });
+  tl.to('.scene#s_stakes .cam', { x: 10, duration: .04, yoyo: true, repeat: 5 }, co + .05);
+  const q = W(s, 'so', 1);
+  out('#b1,#b2,#b3,#v1,#v2,#v3,#l1,#l2,#l3,#axis,#n1074', q - .15, { opacity: 0, y: -60 }, .4);
+  sfx('riser', q - .3, .25);
+  gsap.set('#q2 b', { color: '#15191c' }); pop('#q2', q + .15, { y: 60, scale: .9 }, .5, 'whoosh2');
+  tl.fromTo('#q2 b', { color: '#15191c' }, { color: '#0b9688', duration: .3, immediateRender: false }, W(s, 'safe'));
+  tl.to('#q2', { scale: 1.06, duration: 1.2, ease: 'sine.out' }, W(s, 'safe')); sfx('shimmer', W(s, 'safe'), .0);
+}
+/* ---------- 3 parser ---------- */
+{
+  const s = 'parser', names = ['TYPE', 'COLOUR', 'SIZE', 'BRAND', 'PRICE'], keys = ['type', 'colour', 'size', 'brand', 'price'];
+  $('#slots').innerHTML = names.map((n, i) => `<div class="card slot h" id="sl${i}" style="left:${185 + i * 320}px"><div class="lab">${n}</div><div class="val" id="sv${i}"></div></div>`).join('');
+  $('#sv1').innerHTML = '<div class="vchip h" id="vblue" style="background:#dce8ff;color:#2457c5">blue</div><div class="vchip h" id="vwhite" style="background:#15191c;color:#fff">white</div>';
+  names.forEach((_, i) => pop('#sl' + i, W(s, 'five') + i * .07, { y: 50, scale: .8 }, i ? 0 : .4, i ? null : 'pop'));
+  keys.forEach((k, i) => { tl.to('#sl' + i, { y: -18, scale: 1.06, borderColor: '#0b9688', duration: .18, ease: 'power2.out' }, W(s, k) - .04); tl.to('#sl' + i, { y: 0, scale: 1, duration: .35, ease: 'back.out(2)' }, W(s, k) + .16); sfx('tick', W(s, k), .4); });
+  pop('#vblue', W(s, 'blue'), { y: -80, scale: .6 }, .4, 'swish');
+  const wt = W(s, 'white', 1);
+  tl.to('#vblue', { x: 260, y: -160, rotate: 40, opacity: 0, duration: .5, ease: 'power2.in' }, wt); pop('#vwhite', wt + .05, { y: -80, scale: .6 }, .6, 'lock');
+  tl.to('#sl1', { boxShadow: '0 0 0 6px #0b9688, 0 30px 70px -20px #0b968860', duration: .3 }, W(s, 'wins'));
+  sfx('success', W(s, 'wins'), .3);
+  const th = W(s, 'that');
+  tl.to('#slots .slot', { y: -180, scale: .55, opacity: 0, duration: .55, stagger: .04, ease: 'power3.in' }, th - .15);
+  pop('#meter', th + .45, { y: 50 }, .3, 'whoosh2');
+  counter('#mnum', 20, 42, W(s, 'twenty'), W(s, 'fortytwo', 1, true) + .2, v => Math.round(v));
+  tl.fromTo('#mfill', { width: '20%' }, { width: '42%', duration: W(s, 'fortytwo', 1, true) + .2 - W(s, 'twenty'), ease: 'power3.out', immediateRender: false }, W(s, 'twenty'));
+  sfx('impact', W(s, 'fortytwo', 1, true), .45);
+}
+/* ---------- 4 catalogue ---------- */
+{
+  const s = 'catalogue', cols = 9, rows = 4; let h = '';
+  const rnd = (i => () => (i = (i * 16807) % 2147483647) / 2147483647)(7);
+  const hues = ['#1f2629', '#3d6be0', '#e05a3d', '#29a37a', '#e8b33c', '#8a63d2', '#d9d4c7'];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const i = r * cols + c, price = 499 + Math.round(rnd() * 30) * 100;
+    h += `<div class="tile h" id="t${i}" style="left:${238 + c * 162}px;top:${190 + r * 122}px"><i style="background:${hues[i % 7]}"></i>₹${price.toLocaleString('en-IN')}</div>`;
+  }
+  $('#tiles').innerHTML = h;
+  const N = rows * cols, win = 22, order = [...Array(N).keys()].filter(i => i !== win).sort((a, b) => ((a * 37) % N) - ((b * 37) % N));
+  [...Array(N).keys()].forEach(i => { gsap.set('#t' + i, { scale: .6, y: 30 }); tl.to('#t' + i, { opacity: 1, scale: 1, y: 0, duration: .5, ease: 'back.out(1.6)' }, S[s].t0 + .1 + ((i % cols) + Math.floor(i / cols)) * .05); });
+  for (let k = 0; k < 6; k++) sfx('tick', S[s].t0 + .1 + k * .1, .3);
+  const cuts = [[W(s, 'fits') - .1, 16], [W(s, 'cheaper') - .05, 10], [W(s, 'agrees'), 6], [W(s, 'left'), 3]];
+  let at = 0;
+  cuts.forEach(([t, n]) => { const grp = order.slice(at, at + n).map(i => '#t' + i).join(','); at += n; tl.to(grp, { opacity: .12, scale: .82, duration: .45, stagger: .015, ease: 'power2.out' }, t); sfx('downlifter', t, .18); });
+  const st = W(s, 'standing');
+  tl.to(order.map(i => '#t' + i).join(','), { opacity: 0, duration: .4 }, st - .1);
+  tl.to('#t' + win, { left: 885, top: 340, scale: 1.6, duration: .7, ease: 'expo.inOut' }, st - .2);
+  tl.to('#t' + win, { opacity: 0, duration: .25 }, st + .5);
+  pop('#winner', st + .45, { scale: .7 }, .6, 'lock'); sfx('shimmer', st + .4, .0); sfx('success', st + .5, .35);
+  pop('#budget', W(s, 'budget'), { y: 30, rotate: -4 }, .35, 'swish');
+}
+/* ---------- 5 gate ---------- */
+{
+  const s = 'gate', toks = ['black', 'hoodie', 'size M', 'under ₹1500', 'please'];
+  $('#track').innerHTML = toks.map((t, i) => `<div class="tok" id="tk${i}">${t}</div>`).join('');
+  const t0 = S[s].t0, cl = W(s, 'trusts'), rp = W(s, 'replays');
+  // tokens slide left across the gate; positions fixed per token so the price token crosses on "price", "please" on "closing"
+  const xs = [0, 230, 470, 700, 1060];
+  toks.forEach((_, i) => { gsap.set('#tk' + i, { x: 1960 + xs[i] }); tl.to('#tk' + i, { x: xs[i] - 120, duration: cl + .6 - t0, ease: 'none' }, t0); });
+  gsap.set('#lamp', { scale: .7, opacity: 0 }); tl.to('#lamp', { scale: 1, opacity: 1, duration: .6, ease: 'back.out(1.7)' }, t0 + .2); sfx('pop', t0 + .2, .4);
+  tl.to('#lamp', { scale: 1.08, duration: .18, yoyo: true, repeat: 3 }, W(s, 'price') - .1); sfx('tick', W(s, 'price'), .4); sfx('tick', W(s, 'price') + .2, .4);
+  tl.to('#lamp', { background: '#0b9688', boxShadow: '0 30px 70px -20px #0b968890', duration: .25 }, W(s, 'closing'));
+  window.__LAMP__ = W(s, 'closing');
+  sfx('lock', W(s, 'closing'), .65);
+  out('#track,#gline', rp - .2, { opacity: 0, y: 40 }, .4);
+  // imagined futures fanning out
+  const fut = $('#fut'), ends = [['. thanks', -230], [' in black', -140], [' no, size L', -50], [' under 999', 40], [', sorry, grey', 130], ['', 220]];
+  fut.innerHTML = '<circle id="fdot" cx="560" cy="560" r="14" fill="#15191c" opacity="0"/>' + ends.map(([l, dy], i) => `<path id="fp${i}" d="M560 560 C 820 560, 900 ${560 + dy}, 1240 ${560 + dy}" fill="none" stroke="${i === 2 || i === 4 ? '#f0573a' : '#0b9688'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="800" stroke-dashoffset="800"/>`).join('');
+  ends.forEach(([l, dy], i) => { if (l) fut.insertAdjacentHTML('beforeend', `<text id="fl${i}" x="1262" y="${570 + dy}" font-family="Manrope" font-weight="700" font-size="32" fill="#8a8d8f" opacity="0">${l}</text>`); });
+  gsap.set('#fut', { opacity: 1 });
+  ends.forEach((_, i) => { tl.to('#fp' + i, { attr: { 'stroke-dashoffset': 0 }, duration: .7, ease: 'power2.out' }, rp + i * .09); tl.to('#fl' + i, { opacity: 1, duration: .3 }, rp + .4 + i * .09); });
+  tl.to('#fdot', { attr: { opacity: 1 }, duration: .2 }, rp - .1);
+  sfx('whoosh2', rp, .35); for (let k = 0; k < 6; k++) sfx('tick', rp + .4 + k * .09, .25);
+  const res = W(s, 'result');
+  out('#fut,#lamp', res - .2, { opacity: 0, scale: .9 }, .35);
+  pop('#ring', W(s, 'three') - .2, { scale: .7 }, .3, 'whoosh2'); pop('#ringnum', W(s, 'three'), { scale: .8 }, 0, null); pop('#ringlab', W(s, 'three') + .1, { y: 10 }, 0, null);
+  const a3 = W(s, 'three'), b3 = W(s, 'hundred', 2, true);
+  counter('#ringnum', 0, 300, a3, b3, v => Math.round(v) + '/300');
+  tl.to('#ringc', { attr: { 'stroke-dashoffset': 0 }, duration: b3 - a3, ease: 'power3.out' }, a3);
+  sfx('success', b3, .4);
+  const sc = W(s, 'score');
+  out('#ring,#ringnum,#ringlab', sc - .1, { opacity: 0, scale: 1.2 }, .35);
+  pop('#score', sc + .1, { scale: .6 }, .0, null); pop('#scorelab', W(s, 'eight', 1), { y: 20 }, 0, null);
+  counter('#score', 0, 48.8, sc + .1, W(s, 'eight', 1, true), v => v.toFixed(1));
+  sfx('riser', sc - 1.2, .22); sfx('impact', W(s, 'eight', 1, true), .7);
+}
+/* ---------- 6 language ---------- */
+{
+  const s = 'language', t0 = S[s].t0, so = W(s, 'so', 1);
+  const pairs = [['blu jens', 'blue jeans'], ['kaala', 'black']];
+  const span = (so - t0) / pairs.length;
+  pairs.forEach((p, i) => { MORPHS.push({ a: p[0], b: p[1], t1: t0 + i * span, t2: t0 + (i + 1) * span }); sfx('glitch', t0 + i * span + span * .35, .22); sfx('pop', t0 + i * span + span * .6, .28); });
+  gsap.set('#morph', { scale: .8, opacity: 0 }); tl.to('#morph', { scale: 1, opacity: 1, duration: .5, ease: 'back.out(1.6)' }, t0 - .3);
+  out('#morph', so - .1, { opacity: 0, y: -60 }, .35);
+  const h1 = W(s, 'hundred'), h2 = W(s, 'spellings', 1, true);
+  pop('#nspell', h1 - .2, { scale: .7 }, .3, 'whoosh2'); pop('#nspelllab', h1, { y: 20 }, 0, null);
+  counter('#nspell', 0, 132419, h1, h2, v => Math.round(v).toLocaleString('en-IN'));
+  for (let k = 0; k < 10; k++) sfx('tick', h1 + k * (h2 - h1) / 10, .3);
+  const glyphs = ['अ', 'আ', 'ગ', 'ਗ', 'த', 'తె', 'ಕ', 'A'];
+  $('#orbit').innerHTML = glyphs.map((g, i) => `<div class="glyph h" id="g${i}">${g}</div>`).join('');
+  const eg = W(s, 'eight');
+  glyphs.forEach((_, i) => pop('#g' + i, eg + i * .08, { scale: 0 }, i % 2 ? 0 : .25, i % 2 ? null : 'blip'));
+  const mp = W(s, 'plus');
+  out('#nspell,#nspelllab,#orbit .glyph', W(s, 'crocs') - .25, { opacity: 0, scale: .8 }, .3);
+  pop('#map1', W(s, 'crocs'), { x: -80 }, .4, 'swish'); pop('#map2', W(s, 'apple'), { x: -80 }, .4, 'swish');
+  sfx('lock', W(s, 'sandals'), .4); sfx('lock', W(s, 'watch', 2), .4);
+  pop('#lookup', W(s, 'single'), { y: 20 }, .45, 'success');
+  window.__ORBIT__ = { t1: eg, t2: W(s, 'crocs') };
+}
+/* ---------- 7 results ---------- */
+{
+  const s = 'results', t0 = S[s].t0, a = W(s, 'ninetyfive'), b = W(s, 'percent', 1, true);
+  pop('#r955', t0 + .2, { scale: .7 }, .3, 'whoosh2'); pop('#r955n', t0 + .3, { scale: .8 }, 0, null); pop('#r955l', t0 + .5, { y: 10 }, 0, null);
+  counter('#r955n', 0, 95.5, a - .3, b, v => v.toFixed(1) + '%');
+  tl.to('#r955c', { attr: { 'stroke-dashoffset': 1508 * (1 - .955) }, duration: b - a + .3, ease: 'power3.out' }, a - .3); sfx('success', b, .3);
+  const c = W(s, 'ninetynine'), d = W(s, 'eight', 1, true);
+  pop('#r998', c - .3, { x: 60 }, .3, 'swish');
+  counter('#r998n', 0, 99.8, c, d, v => v.toFixed(1) + '%');
+  tl.to('#r998f', { width: '99.8%', duration: d - c, ease: 'power3.out' }, c); sfx('lock', d, .4);
+  const e = W(s, 'each');
+  out('#r955,#r955n,#r955l,#r998', e - .2, { opacity: 0, y: -50 }, .35);
+  pop('#ms', W(s, 'five', 2), { scale: .6 }, .6, 'impact');
+  ['model', 'gpu', 'server'].forEach((k, i) => pop('#no' + (i + 1), W(s, k) - .05, { y: 40, scale: .7 }, .45, 'pop'));
+}
+/* ---------- 8 live ---------- */
+{
+  const s = 'live', t0 = S[s].t0;
+  pop('#win', t0 + .05, { y: 80, scale: .9 }, .45, 'whoosh2');
+  ['normalise', 'read', 'reason', 'commit'].forEach((k, i) => pop('#pn' + (i + 1), W(s, k) - .05, { x: -60 }, .4, i === 3 ? 'lock' : 'tick'));
+  const an = W(s, 'anticipate');
+  out('#win,#pn1,#pn2,#pn3,#pn4', an - .35, { opacity: 0, scale: .92 }, .4);
+  pop('#outro', an - .05, { y: 40, scale: .92 }, .5, 'whoosh');
+  sfx('success', W(s, 'knows'), .45); sfx('shimmer', an, .12);
+  window.__DEMO__ = { start: t0 + .55, end: an - .35, x: 360, y: 126, w: 1200, h: 684 };
+}
+window.__SFX__ = SFX; window.__T__ = T;
+
+/* captions: phrase chunks, current word in a moving pill */
+const CH = [];
+TIMING.forEach(s => { let cur = []; s.words.forEach((w, i) => { cur.push({ ...w, s: s.t0 + w.s, e: s.t0 + w.e }); const brk = /[.?:!]$/.test(w.w) || (/,$/.test(w.w) && cur.length >= 3) || cur.length >= 6; if (brk || i === s.words.length - 1) { CH.push({ words: cur, end: s.t0 + s.dur + GAP * .5 }); cur = []; } }); });
+CH.forEach((c, i) => { c.s = c.words[0].s - .12; c.until = CH[i + 1] && CH[i + 1].words[0].s - .12 < c.end + .5 ? CH[i + 1].words[0].s - .12 : Math.min(c.end, c.words.at(-1).e + .6); });
+let shown = -1;
+const capline = $('#capline'), pill = $('#pill');
+function captions(t) {
+  const k = CH.findIndex(c => t >= c.s && t < c.until);
+  if (k !== shown) { capline.querySelectorAll('span').forEach(e => e.remove()); if (k >= 0) CH[k].words.forEach(w => { const sp = document.createElement('span'); sp.textContent = w.w; capline.appendChild(sp); }); shown = k; }
+  if (k < 0) { capline.style.opacity = 0; return; }
+  const c = CH[k], age = t - c.s, spans = [...capline.querySelectorAll('span')];
+  capline.style.opacity = clamp(age / .15) * clamp((c.until - t) / .15);
+  capline.style.transform = `translate(-50%,-50%) translateY(${(1 - eo(clamp(age / .3))) * 26}px)`;
+  let i = -1; c.words.forEach((w, j) => { if (t >= w.s - .03) i = j; });
+  if (i < 0) { spans.forEach(sp => sp.style.color = '#15191c55'); pill.style.opacity = 0; return; }
+  const sp = spans[i], prev = spans[Math.max(0, i - 1)], k2 = eo(clamp((t - c.words[i].s + .03) / .12));
+  spans.forEach((x, j) => { x.style.color = j === i ? '#fff' : j < i ? '#15191c' : '#15191c55'; });
+  pill.style.opacity = 1;
+  pill.style.left = sp.offsetLeft + 'px';
+  pill.style.width = sp.offsetWidth + 'px';
+  pill.style.transform = `scale(${lerp(.82, 1, k2)})`;
+  pill.style.background = /\d|percent|point|hundred|thousand|forty|ninety|twenty|three|five|eight|seven/i.test(c.words[i].w) ? '#0b9688' : '#15191c';
+}
+
+function scramble(a, b, k) {
+  const chars = 'abcdeghkmnoprstuvwxyz';
+  if (k <= 0) return a; if (k >= 1) return b;
+  const n = Math.round(lerp(a.length, b.length, k)); let o = '';
+  for (let i = 0; i < n; i++) o += (i / n < k) ? (b[i] || '') : chars[(i * 7 + Math.floor(k * 40)) % chars.length];
+  return o;
+}
+function frame(t) {
+  // ambient: drifting colour fields and grid, always moving
+  $('#o1').style.background = 'radial-gradient(closest-side,#c8efe8,#c8efe800)';
+  $('#o1').style.transform = `translate(${-200 + Math.sin(t * .23) * 160}px,${-300 + Math.cos(t * .19) * 120}px)`;
+  $('#o2').style.background = 'radial-gradient(closest-side,#ffe0cf,#ffe0cf00)';
+  $('#o2').style.transform = `translate(${1100 + Math.cos(t * .17) * 180}px,${200 + Math.sin(t * .21) * 140}px)`;
+  $('#o3').style.background = 'radial-gradient(closest-side,#e4defb,#e4defb00)';
+  $('#o3').style.transform = `translate(${400 + Math.sin(t * .13 + 2) * 220}px,${380 + Math.cos(t * .16) * 100}px)`;
+  $('#grid').style.transform = `translate(${(t * 14) % 48}px,${(t * 9) % 48}px)`;
+  // typing
+  let q = null;
+  for (const s of TYPED) if (t >= s.a) q = s.fixed !== undefined ? s.fixed : s.pre + s.txt.slice(0, Math.round(s.txt.length * clamp((t - s.a) / (s.b - s.a))));
+  $('#q').textContent = q || '';
+  $('#caret').style.opacity = (Math.floor(t * 2.4) % 2 === 0 || TYPED.some(s => t >= s.a && t <= s.b + .2)) ? 1 : 0;
+  for (const c of COUNTERS) c.el.textContent = c.fmt(lerp(c.a, c.b, eo(clamp((t - c.t1) / Math.max(.01, c.t2 - c.t1)))));
+  for (const m of MORPHS) if (t >= m.t1 && t < m.t2) { const k = clamp((t - m.t1 - (m.t2 - m.t1) * .25) / ((m.t2 - m.t1) * .35)); $('#mfrom').textContent = m.a; $('#mto').textContent = scramble(m.a, m.b, k); }
+  // orbiting scripts around the counter
+  const O = window.__ORBIT__;
+  $$('#orbit .glyph').forEach((g, i) => { const a = i / 8 * Math.PI * 2 + t * .5; g.style.left = 960 + Math.cos(a) * 820 + 'px'; g.style.top = 380 + Math.sin(a) * 215 + 'px'; });
+  $('#lampt').textContent = window.__LAMP__ && t >= window.__LAMP__ ? 'COMMIT' : 'WAIT';
+  captions(t);
+}
+window.seekTo = s => { tl.seek(Math.min(s, T), false); frame(s); return 0; };
+document.fonts.ready.then(() => { window.seekTo(0); window.__READY__ = true; });
+</script></body></html>

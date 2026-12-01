@@ -1,0 +1,244 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{--bg:#f7f4ee;--ink:#1d2830;--mut:#7a848b;--teal:#1f9e88;--lilac:#7b5fd6;--gold:#d39a1c;--rose:#d9506f;--peach:#ee8a5c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-family:Manrope,sans-serif;color:var(--ink)}
+.glow{position:absolute;border-radius:50%}
+#g1{width:1300px;height:1300px;left:-400px;top:-500px;background:radial-gradient(closest-side,#dcf3ec,rgba(220,243,236,0))}
+#g2{width:1200px;height:1200px;right:-400px;bottom:-500px;background:radial-gradient(closest-side,#ece5ff,rgba(236,229,255,0))}
+.brand{position:absolute;left:70px;top:56px;font-weight:800;font-size:24px;display:flex;align-items:center;gap:12px;z-index:9}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--teal)}
+.step{position:absolute;right:70px;top:58px;font-size:16px;letter-spacing:.24em;font-weight:800;color:var(--mut);z-index:9}
+.sc{position:absolute;inset:0;visibility:hidden}
+.c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+.H{font:400 150px/1 Antonio,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.h{font:400 96px/1.05 Antonio,sans-serif;white-space:nowrap}
+.s{font-size:34px;font-weight:700;color:var(--mut);margin-top:22px;white-space:nowrap}
+.mask{display:inline-block;overflow:hidden;vertical-align:bottom}
+.mask>span{display:inline-block}
+.pill{display:inline-flex;align-items:center;gap:18px;background:#fff;border-radius:99px;box-shadow:0 30px 80px rgba(40,60,50,.12);font-size:52px;font-weight:700;padding:30px 56px;white-space:nowrap}
+.tk{display:inline-block}
+.prod{display:inline-flex;align-items:center;gap:22px;background:var(--teal);color:#fff;border-radius:28px;padding:26px 36px;font-size:36px;font-weight:800;box-shadow:0 30px 70px rgba(31,158,136,.35);white-space:nowrap}
+.prod b{font:400 54px/1 Antonio,sans-serif}
+.wipe{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;background:var(--teal);z-index:20;transform:scale(0)}
+.dotf{position:absolute;left:50%;top:50%;width:1200px;height:640px;transform:translate(-50%,-50%)}
+.dotf i{position:absolute;width:12px;height:12px;border-radius:50%;background:#bfe6dc}
+.big{font:400 230px/1 Antonio,sans-serif}
+.big+.s{margin-top:38px}
+.slots{display:flex;gap:30px;justify-content:center}
+.slot{width:270px;height:270px;border-radius:40px;background:#fff;box-shadow:0 26px 60px rgba(40,60,50,.10);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.slot .ic{width:70px;height:70px;border-radius:50%}
+.slot .v{font:400 56px/1 Antonio,sans-serif;height:60px}
+.slot .v s{color:var(--rose);text-decoration-thickness:5px}
+.cards{display:flex;gap:26px;align-items:flex-end;justify-content:center}
+.pc{width:150px;border-radius:26px;background:#fff;box-shadow:0 24px 50px rgba(40,60,50,.10);padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pc .im{width:110px;height:110px;border-radius:20px;background:linear-gradient(135deg,#e2e9f7,#cbd8f0)}
+.pc .p{font:400 34px/1 Antonio,sans-serif}
+.lamp{width:300px;height:300px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font:400 84px/1 Antonio,sans-serif;color:#fff}
+.stream{display:flex;gap:14px;justify-content:center;font-size:40px;font-weight:700;color:#c3c9cd;margin-top:60px;white-space:nowrap}
+.stream span.on{color:var(--ink)}
+.morph{font:400 190px/1 Antonio,sans-serif;white-space:nowrap}
+.ring{position:relative;width:420px;height:420px}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .val b{font:400 110px/1 Antonio,sans-serif}
+.ring .val span{font-size:26px;font-weight:700;color:var(--mut);margin-top:8px;white-space:nowrap}
+.rings{display:flex;gap:80px}
+.node{position:absolute;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:#fff;box-shadow:0 26px 60px rgba(40,60,50,.12);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+.node b{font:400 46px/1 Antonio,sans-serif}.node span{font-size:22px;font-weight:700;color:var(--mut)}
+.frame{position:absolute;left:360px;top:170px;width:1200px;height:715px;border-radius:26px;background:#fff;box-shadow:0 40px 100px rgba(40,60,50,.18);overflow:hidden}
+.frame .bar{height:40px;background:#f1ece2;display:flex;align-items:center;gap:9px;padding:0 18px}
+.frame .bar i{width:12px;height:12px;border-radius:50%;background:#e2d9ca}
+.frame .bar span{margin-left:14px;font-size:17px;font-weight:700;color:var(--mut)}
+</style></head>
+<body>
+<div class="glow" id="g1"></div><div class="glow" id="g2"></div>
+<div class="brand"><i></i>Anticipate</div><div class="step" id="step"></div>
+<div class="wipe" id="wipe"></div>
+
+<section class="sc" id="s1">
+  <div class="c" id="s1a"><div class="H"><span class="mask"><span>Before you finish.</span></span></div></div>
+  <div class="c" id="s1b" style="top:44%"><div class="pill" id="pill"><span class="tk">kaala</span><span class="tk">hoodie</span><span class="tk">medium</span><span class="tk">under</span><span class="tk">1500</span></div></div>
+  <div class="c" id="s1c" style="top:66%"><div class="prod"><b>✓</b>Urbanyx Hoodie · Black · M · ₹1,049</div></div>
+</section>
+
+<section class="sc" id="s2">
+  <div class="dotf" id="dotf"></div>
+  <div class="c" id="s2a"><div class="big">1,074</div><div class="s">products. One word at a time.</div></div>
+  <div class="c" id="s2b"><div class="big" style="color:var(--teal)">+0.4</div><div class="s">right answer</div></div>
+  <div class="c" id="s2c"><div class="big" style="color:var(--lilac)">+0.6</div><div class="s">answered early</div></div>
+  <div class="c" id="s2d"><div class="big" style="color:var(--rose)">−1.0</div><div class="s">every wrong guess</div></div>
+  <div class="c" id="s2e"><div class="H">When is it safe?</div></div>
+</section>
+
+<section class="sc" id="s3">
+  <div class="c" id="s3a" style="top:30%"><div class="stream" id="st3" style="margin:0;font-size:56px"></div></div>
+  <div class="c" id="s3b" style="top:60%"><div class="slots">
+    <div class="slot"><div class="ic" style="background:#d6f2ea"></div><div class="v" id="v1"></div></div>
+    <div class="slot"><div class="ic" style="background:#ece5ff"></div><div class="v" id="v2"></div></div>
+    <div class="slot"><div class="ic" style="background:#fdf0d2"></div><div class="v" id="v3"></div></div>
+    <div class="slot"><div class="ic" style="background:#ffe6dc"></div><div class="v">—</div></div>
+    <div class="slot"><div class="ic" style="background:#fde3ea"></div><div class="v">—</div></div>
+  </div></div>
+  <div class="c" id="s3c"><div class="big" id="n3">20</div><div class="s">dev score</div></div>
+</section>
+
+<section class="sc" id="s4">
+  <div class="c" id="s4a" style="top:46%"><div class="cards" id="cards"></div></div>
+  <div class="c" id="s4b" style="top:80%"><div class="h">The cheapest fit wins.</div></div>
+</section>
+
+<section class="sc" id="s5">
+  <div class="c" id="s5a" style="top:40%"><div class="lamp" id="lamp" style="background:var(--gold)">WAIT</div><div class="stream" id="st5"></div></div>
+  <div class="c" id="s5b"><div class="big" id="n5">42.0</div><div class="s">300 of 300 right</div></div>
+</section>
+
+<section class="sc" id="s6">
+  <div class="c" id="s6a"><div class="morph" id="mw">kaala</div></div>
+  <div class="c" id="s6b"><div class="big" id="n6">0</div><div class="s">spellings · 8 languages · 7 scripts</div></div>
+</section>
+
+<section class="sc" id="s7">
+  <div class="c" id="s7a"><div class="rings">
+    <div class="ring"><svg viewBox="0 0 420 420"><circle cx="210" cy="210" r="180" fill="none" stroke="#e7e1d6" stroke-width="26"/><circle id="rg1" cx="210" cy="210" r="180" fill="none" stroke="#1f9e88" stroke-width="26" stroke-linecap="round" stroke-dasharray="1131" stroke-dashoffset="1131"/></svg><div class="val"><b id="rv1">0%</b><span>unseen requests</span></div></div>
+    <div class="ring"><svg viewBox="0 0 420 420"><circle cx="210" cy="210" r="180" fill="none" stroke="#e7e1d6" stroke-width="26"/><circle id="rg2" cx="210" cy="210" r="180" fill="none" stroke="#7b5fd6" stroke-width="26" stroke-linecap="round" stroke-dasharray="1131" stroke-dashoffset="1131"/></svg><div class="val"><b id="rv2">0%</b><span>other teams, blind</span></div></div>
+    <div class="ring"><svg viewBox="0 0 420 420"><circle cx="210" cy="210" r="180" fill="none" stroke="#e7e1d6" stroke-width="26"/><circle id="rg3" cx="210" cy="210" r="180" fill="none" stroke="#ee8a5c" stroke-width="26" stroke-linecap="round" stroke-dasharray="1131" stroke-dashoffset="1131"/></svg><div class="val"><b>0.05</b><span>ms per word</span></div></div>
+  </div></div>
+</section>
+
+<section class="sc" id="s8">
+  <svg id="wire" width="1920" height="1080" style="position:absolute;inset:0"><path id="wp" d="M330 540 L1590 540" stroke="#cfc8bb" stroke-width="6" fill="none" stroke-linecap="round"/><circle id="pulse" r="16" fill="#1f9e88" cx="330" cy="540"/></svg>
+  <div id="nodes"></div>
+  <div class="frame" id="frame"><div class="bar"><i></i><i></i><i></i><span>anticipate-valley.courtvision-si.workers.dev</span></div></div>
+  <div class="c" id="s8z"><div class="H">It knows sooner.</div><div class="s">anticipate-valley.courtvision-si.workers.dev</div></div>
+</section>
+
+<script>
+const SCRIPT = window.__SCRIPT__ || [];
+const PAD = 0.9, tl = gsap.timeline({ paused: true }), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let T = 0; SCRIPT.forEach(s => { s.start = T; s.len = s.dur + PAD; T += s.len; });
+const S = id => SCRIPT.find(x => x.id === id);
+tl.to("#g1", { x: 260, y: 140, duration: T, ease: "sine.inOut" }, 0).to("#g2", { x: -260, y: -120, duration: T, ease: "sine.inOut" }, 0);
+const E = "expo.out", EI = "expo.inOut";
+function shot(sel, a, b, from = { y: 60, opacity: 0, scale: .96 }) {
+  tl.set(sel, { opacity: 0 }, 0);
+  tl.fromTo(sel, from, { y: 0, opacity: 1, scale: 1, duration: .8, ease: E, immediateRender: false }, a);
+  if (b) tl.to(sel, { opacity: 0, y: -50, duration: .5, ease: "power2.in" }, b - .5);
+}
+function scene(id, sel, label, build) {
+  const s = S(id); if (!s) return; const a = s.start, L = s.len;
+  tl.set(sel, { visibility: "visible" }, a).set(sel, { visibility: "hidden" }, a + L);
+  tl.call(() => { $("#step").textContent = label; }, null, a + .05);
+  if (a > 0) {
+    tl.fromTo("#wipe", { scale: 0, opacity: 1 }, { scale: 32, duration: .55, ease: "power3.in", immediateRender: false }, a - .5)
+      .to("#wipe", { opacity: 0, duration: .45, ease: "power2.out" }, a + .05).set("#wipe", { scale: 0 }, a + .5);
+  }
+  build(a, L);
+}
+const fr = (a, L, f) => a + L * f;
+
+scene("hook", "#s1", "", (a, L) => {
+  tl.set("#s1a .mask>span", { yPercent: 110 }, 0).to("#s1a .mask>span", { yPercent: 0, duration: 1, ease: E }, a + .2);
+  tl.to("#s1a", { opacity: 0, duration: .6, ease: "power2.in" }, fr(a, L, .22));
+  shot("#s1b", fr(a, L, .26), a + L, { y: 80, opacity: 0, scale: .9 });
+  tl.set("#pill .tk", { opacity: 0, y: 30 }, 0);
+  $$("#pill .tk").forEach((e, i) => tl.to(e, { opacity: 1, y: 0, duration: .4, ease: "back.out(2)" }, fr(a, L, .32) + i * .85));
+  shot("#s1c", fr(a, L, .32) + 2 * .85 + .5, a + L, { y: 60, opacity: 0, scale: .7 });
+});
+
+const df = $("#dotf"); let seed = 3; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+for (let i = 0; i < 1074; i++) { const d = document.createElement("i"); d.style.left = (rnd() * 1188) + "px"; d.style.top = (rnd() * 628) + "px"; df.appendChild(d); }
+scene("challenge", "#s2", "THE CHALLENGE", (a, L) => {
+  tl.from("#dotf i", { scale: 0, opacity: 0, duration: .5, stagger: { amount: 1.6, from: "center" }, immediateRender: false }, a + .1);
+  tl.to("#dotf", { opacity: .22, duration: .6 }, fr(a, L, .14));
+  shot("#s2a", a + .5, fr(a, L, .3));
+  shot("#s2b", fr(a, L, .3), fr(a, L, .44), { scale: 1.6, opacity: 0, y: 0 });
+  shot("#s2c", fr(a, L, .44), fr(a, L, .56), { scale: 1.6, opacity: 0, y: 0 });
+  shot("#s2d", fr(a, L, .56), fr(a, L, .74), { scale: 1.6, opacity: 0, y: 0 });
+  tl.to("#dotf i", { background: "#f4c2cf", duration: .4, stagger: { amount: .4, from: "random" } }, fr(a, L, .57));
+  shot("#s2e", fr(a, L, .76), a + L);
+});
+
+["blue", "sneakers,", "no", "wait,", "white,", "size", "9"].forEach(w => { const e = document.createElement("span"); e.textContent = w; $("#st3").appendChild(e); });
+scene("parser", "#s3", "STEP 1 · READ", (a, L) => {
+  shot("#s3a", a + .3, fr(a, L, .74)); shot("#s3b", a + .5, fr(a, L, .74), { y: 120, opacity: 0, scale: .9 });
+  const sp = $$("#st3 span"), st = L * .55 / sp.length;
+  sp.forEach((e, i) => tl.call(() => e.classList.add("on"), null, a + .8 + i * st).call(() => e.classList.remove("on"), null, a));
+  const put = (sel, html, t) => tl.call(() => { $(sel).innerHTML = html; }, null, t).call(() => { $(sel).innerHTML = ""; }, null, a);
+  put("#v2", "blue", a + .8); put("#v1", "sneakers", a + .8 + st); put("#v3", "UK 9", a + .8 + 6 * st);
+  tl.call(() => { $("#v2").innerHTML = "<s>blue</s>"; }, null, a + .8 + 3 * st).call(() => { $("#v2").innerHTML = "white"; }, null, a + .8 + 4 * st);
+  tl.fromTo("#v2", { scale: 1 }, { scale: 1.25, yoyo: true, repeat: 1, duration: .25, immediateRender: false }, a + .8 + 4 * st);
+  shot("#s3c", fr(a, L, .76), a + L, { scale: .6, opacity: 0, y: 0 });
+  const n = { v: 20 }; tl.to(n, { v: 42, duration: 1.6, ease: E, onUpdate: () => $("#n3").textContent = Math.round(n.v) }, fr(a, L, .78));
+});
+
+[2799, 2899, 3199, 2599, 3399, 2999, 3099, 3499, 2899].forEach(p => { const d = document.createElement("div"); d.className = "pc"; d.innerHTML = `<div class="im"></div><div class="p">₹${p.toLocaleString("en-IN")}</div>`; $("#cards").appendChild(d); });
+scene("catalogue", "#s4", "STEP 2 · CATALOGUE", (a, L) => {
+  shot("#s4a", a + .2, a + L);
+  const pcs = $$("#cards .pc");
+  tl.from(pcs, { y: 120, opacity: 0, stagger: .08, duration: .7, ease: "back.out(1.6)", immediateRender: false }, a + .3);
+  tl.to([pcs[2], pcs[4], pcs[7]], { y: 140, opacity: 0, duration: .7, ease: "power3.in", stagger: .08 }, fr(a, L, .4));
+  tl.to([pcs[0], pcs[3], pcs[5], pcs[6], pcs[8]], { opacity: .25, scale: .9, duration: .6 }, fr(a, L, .6));
+  tl.to(pcs[1], { scale: 1.35, y: -30, backgroundColor: "#1f9e88", color: "#ffffff", duration: .8, ease: "back.out(2)" }, fr(a, L, .6));
+  shot("#s4b", fr(a, L, .72), a + L);
+});
+
+["hi,", "I", "want", "Loomsy", "navy", "blue", "casual", "sneakers", "within", "4500,", "size", "7", "if", "you", "have", "it"].forEach(w => { const e = document.createElement("span"); e.textContent = w; $("#st5").appendChild(e); });
+scene("gate", "#s5", "STEP 3 · COMMIT OR WAIT", (a, L) => {
+  shot("#s5a", a + .2, fr(a, L, .72));
+  const sp = $$("#st5 span"), st = L * .55 / sp.length, cIdx = 12;
+  sp.forEach((e, i) => tl.call(() => e.classList.add("on"), null, a + .6 + i * st).call(() => e.classList.remove("on"), null, a));
+  tl.to("#lamp", { scale: 1.06, yoyo: true, repeat: 7, duration: .45, ease: "sine.inOut" }, a + .6);
+  tl.call(() => { $("#lamp").textContent = "COMMIT"; $("#lamp").style.background = "#1f9e88"; }, null, a + .6 + cIdx * st)
+    .call(() => { $("#lamp").textContent = "WAIT"; $("#lamp").style.background = "#d39a1c"; }, null, a);
+  shot("#s5b", fr(a, L, .74), a + L, { scale: .6, opacity: 0, y: 0 });
+  const n = { v: 42 }; tl.to(n, { v: 48.8, duration: 1.6, ease: E, onUpdate: () => $("#n5").textContent = n.v.toFixed(1) }, fr(a, L, .76));
+});
+
+const pairs = [["kaala", "black"], ["jeens", "jeans"], ["काला", "black"], ["crocs", "sandals"]];
+scene("language", "#s6", "STEP 4 · HOW INDIA TYPES", (a, L) => {
+  shot("#s6a", a + .2, fr(a, L, .7));
+  const st = L * .62 / pairs.length;
+  pairs.forEach(([x, y], i) => {
+    const t0 = a + .3 + i * st, t1 = t0 + st * .45;
+    tl.call(() => { $("#mw").textContent = x; $("#mw").style.color = "#d9506f"; }, null, t0);
+    tl.fromTo("#mw", { y: 40, opacity: 0, scaleX: 1 }, { y: 0, opacity: 1, duration: .4, ease: E, immediateRender: false }, t0);
+    tl.to("#mw", { scaleX: 0, duration: .25, ease: "power2.in" }, t1);
+    tl.call(() => { $("#mw").textContent = y; $("#mw").style.color = "#1f9e88"; }, null, t1 + .25);
+    tl.to("#mw", { scaleX: 1, duration: .35, ease: "back.out(2)" }, t1 + .25);
+  });
+  tl.call(() => { $("#mw").textContent = "kaala"; $("#mw").style.color = "#d9506f"; }, null, a);
+  shot("#s6b", fr(a, L, .72), a + L, { scale: .6, opacity: 0, y: 0 });
+  const n = { v: 0 }; tl.to(n, { v: 132000, duration: 1.8, ease: E, onUpdate: () => $("#n6").textContent = Math.round(n.v).toLocaleString("en-US") }, fr(a, L, .74));
+});
+
+scene("results", "#s7", "RESULTS", (a, L) => {
+  shot("#s7a", a + .2, a + L, { y: 80, opacity: 0, scale: .9 });
+  const go = (id, frac, t0) => tl.to(id, { strokeDashoffset: 1131 * (1 - frac), duration: 1.4, ease: E }, t0);
+  go("#rg1", .955, fr(a, L, .12)); go("#rg2", .998, fr(a, L, .4)); go("#rg3", 1, fr(a, L, .7));
+  const n1 = { v: 0 }, n2 = { v: 0 };
+  tl.to(n1, { v: 95.5, duration: 1.4, ease: E, onUpdate: () => $("#rv1").textContent = n1.v.toFixed(1) + "%" }, fr(a, L, .12));
+  tl.to(n2, { v: 99.8, duration: 1.4, ease: E, onUpdate: () => $("#rv2").textContent = n2.v.toFixed(1) + "%" }, fr(a, L, .4));
+});
+
+const NODES = [["Normalise", "every spelling", 330], ["Read", "five filters", 750], ["Reason", "cheapest fit", 1170], ["Commit", "or wait", 1590]];
+NODES.forEach(([h, s, x], i) => { const d = document.createElement("div"); d.className = "node"; d.style.left = x + "px"; d.style.top = "540px"; d.id = "nd" + i; d.innerHTML = `<b>${h}</b><span>${s}</span>`; $("#nodes").appendChild(d); });
+scene("pipeline", "#s8", "THE PIPELINE", (a, L) => {
+  tl.set(["#frame", "#s8z"], { opacity: 0 }, 0);
+  tl.fromTo("#wp", { strokeDasharray: 1260, strokeDashoffset: 1260 }, { strokeDashoffset: 0, duration: 1.4, ease: EI, immediateRender: false }, a + .2);
+  NODES.forEach((_, i) => tl.fromTo("#nd" + i, { scale: 0 }, { scale: 1, duration: .6, ease: "back.out(2)", immediateRender: false }, a + .3 + i * .35));
+  tl.fromTo("#pulse", { attr: { cx: 330 } }, { attr: { cx: 1590 }, duration: 1.6, ease: "power1.inOut", repeat: 2, immediateRender: false }, a + 1.4);
+  tl.to(["#nodes", "#wire"], { opacity: 0, duration: .5 }, fr(a, L, .34));
+  tl.fromTo("#frame", { opacity: 0, scale: .85, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: .9, ease: E, immediateRender: false }, fr(a, L, .36));
+  window.__DEMO__ = { start: fr(a, L, .36) + .9, end: a + L - 4.4, x: 360, y: 210, w: 1200, h: 675 };
+  tl.to("#frame", { opacity: 0, duration: .5 }, a + L - 4.4);
+  shot("#s8z", a + L - 3.9, null, { y: 60, opacity: 0, scale: .96 });
+});
+
+window.seekTo = s => { tl.seek(Math.min(s, T), false); return 0; };
+window.__READY__ = true;
+</script>
+</body></html>

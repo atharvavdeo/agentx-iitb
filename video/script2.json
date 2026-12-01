@@ -1,0 +1,10 @@
+[
+ {"id": "hook", "text": "Nobody shops the way a search box expects. They type: kaala hoodie, medium, under fifteen hundred. With typos. In Hinglish. And they change their minds halfway. Anticipate reads every word as it arrives, and names the product before the sentence ends."},
+ {"id": "stakes", "text": "The rules are brutal. One thousand and seventy-four products. A right answer earns point four. Answer early, and earn up to point six more. But one wrong commit costs a full point. So the real question is: when is it safe to answer?"},
+ {"id": "parser", "text": "Step one: read properly. Five filters: type, colour, size, brand and price. Say blue, no wait, white, and white wins. That alone took the score from twenty to forty-two."},
+ {"id": "catalogue", "text": "Then came the breakthrough. The answer is always the cheapest product that fits. So a product can only win if nothing cheaper agrees with it. When one product is left standing, the answer is known, often before the budget is even said."},
+ {"id": "gate", "text": "Knowing is only half the job. Our commit gate waits while a price is being spoken, trusts a closing phrase, and replays how real requests end. The result: three hundred out of three hundred, and a score of forty-eight point eight."},
+ {"id": "language", "text": "India does not type textbook English. So we built a hundred and thirty-two thousand spellings, eight languages and seven scripts, plus a map of five thousand outside words. Crocs means sandals. Apple watch means a watch. Every word is a single lookup."},
+ {"id": "results", "text": "On requests it has never seen, it is right ninety-five point five percent of the time, and up to ninety-nine point eight on other teams' test sets, scored blind. Each word takes five hundredths of a millisecond. No model. No GPU. No server."},
+ {"id": "live", "text": "And it runs live, right in your browser. Normalise, read, reason, commit. Anticipate does not guess faster. It knows sooner."}
+]

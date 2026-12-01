@@ -1,0 +1,8 @@
+# renders and intermediates (rebuilt by render.py / render2.py)
+*.mp4
+*.m4a
+*.aiff
+mix.wav
+cues.json
+parts.txt
+still_*.png
